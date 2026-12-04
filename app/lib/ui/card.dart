@@ -1480,13 +1480,16 @@ class BirdPhoto extends StatelessWidget {
     final file = bird.photoOf(photo).photo;
     // A card's own photo not on the phone (won offline, or a friend's avatar and hall of
     // fame: before 1.4.1 they showed the catalog photo for good): fetched once and kept,
-    // the catalog photo meanwhile.
+    // blank meanwhile (the catalog photo looked like the wrong card, 2026-12-04), the
+    // catalog photo if it can't be fetched (offline).
     if (file != bird.photo && phonePath(file) == null) {
       return FutureBuilder<bool>(
         future: keepPhoto(file),
         builder: (context, done) => done.data == true
             ? BirdPhoto(bird, photo: photo) // on the phone now
-            : BirdPhoto(bird),
+            : done.connectionState == ConnectionState.done
+            ? BirdPhoto(bird)
+            : const ColoredBox(color: unknownColor),
       );
     }
     final path = phonePath(file);

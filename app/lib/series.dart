@@ -184,6 +184,8 @@ int podiumTiers(int rank, int total) => podiumTops
 /// of the n-th rarity (Common … Legendary). 2026-11-24 (user): harder goals, Early riser
 /// removed (its tiers collected stay), 6 new: 23 on 4 pages. 2026-11-28 (user, 1.4.1):
 /// easier tiers, set one by one (a month of play stayed at Rare), Bird Caller added: 24.
+/// 2026-12-04 (user): Influencer and Trader easier, moved to page 1 (swapped with
+/// Ornithologist and Duplicates) to push sharing the app and trading.
 const collector = 'collector',
     localExpert = 'local-expert',
     twitcher = 'twitcher',
@@ -215,8 +217,8 @@ const achievementGoals = <String, (int, List<int>)>{
   collector: (1, [10, 50, 200, 750, 2500]),
   localExpert: (1, [15, 40, 100, 175, 250]),
   twitcher: (1, [30, 75, 200, 500, 1000]),
-  ornithologist: (1, [8, 16, 40, 90, 150]), // bird families owned
-  duplicates: (1, [2, 4, 8, 20, 40]),
+  influencer: (1, [1, 2, 3, 5, 10]), // friends joined through the invite link
+  trader: (1, [1, 3, 8, 20, 50]), // cards traded away
   fullSet: (1, [2, 3, 4, 5, 6]), // rarities owned; 6 = Shiny too
   perfectSpecimen: (2, [76, 81, 91, 96, 100]), // best quality, %: >75 … 100
   rareFinds: (2, [5, 25, 75, 250, 1000]),
@@ -231,8 +233,8 @@ const achievementGoals = <String, (int, List<int>)>{
   globetrotter: (3, [2, 5, 15, 40, 75]),
   explorer: (3, [2, 3, 4, 5, 6]), // covered zones with a card (zoneOf)
   fullHouse: (4, [1, 3, 5, 10, 20]),
-  trader: (4, [1, 5, 15, 40, 100]), // cards traded away
-  influencer: (4, [1, 3, 5, 10, 25]), // friends joined through the invite link
+  ornithologist: (4, [8, 16, 40, 90, 150]), // bird families owned
+  duplicates: (4, [2, 4, 8, 20, 40]),
   score: (4, [300, 2000, 5000, 20000, 100000]), // collection points
   podium: (4, [1, 2, 3, 4, 5]), // Podium tiers reached (podiumTiers)
   birdCaller: (4, [3, 15, 45, 200, 500]), // Lures used

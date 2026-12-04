@@ -600,9 +600,9 @@ void main() {
     SeriesState streak() => s.seriesNow.firstWhere((x) => x.id == wakeUpStreak);
     expect((streak().tier, streak().total, streak().reward), (0, 3, 'common'));
     expect(s.claimable(streak()), isTrue);
-    expect((await s.claim(streak())).rarity, 'common');
+    expect((await s.claim(streak()))!.rarity, 'common');
     expect((streak().tier, streak().total), (1, 7));
-    expect((await s.claim(streak())).rarity, 'uncommon');
+    expect((await s.claim(streak()))!.rarity, 'uncommon');
     expect((streak().tier, streak().total, streak().owned), (2, 20, 8));
     expect(s.claimable(streak()), isFalse);
     for (final id in ['robin', 'redstart', 'tit', 'chaffinch']) {
@@ -610,16 +610,26 @@ void main() {
     }
     final done = s.seriesNow.first;
     expect(s.claimable(done), isTrue);
-    final card = await s.claim(done);
-    expect(card.rarity, 'epic'); // the series' guaranteed reward
+    final [card, again] = await Future.wait([s.claim(done), s.claim(done)]);
+    expect(again, isNull); // a double tap collects once
+    expect(card!.rarity, 'epic'); // the series' guaranteed reward
     expect(done.birds.map((b) => b.id), contains(card.birdId));
     expect(s.cards.length, 7); // 2 tier cards, 4 answers, the series card
     expect(s.claimable(done), isFalse); // collected once
+    s.region = 'elsewhere';
+    expect(s.claimable(done), isFalse); // not again in another region
     // A booster earned the old way is still used first.
     final start = s.twitchStart;
     await s.useTwitch();
     expect(s.twitchBonus, 0);
     expect(s.twitchStart, start);
+    // Forge tapped twice at once: the cards are forged only once.
+    final pair = s.cards.take(2).toList();
+    expect(await Future.wait([s.craft(pair, null), s.craft(pair, null)]), [
+      true,
+      false,
+    ]);
+    expect((s.cards.length, s.twitchBonus), (5, 2));
   });
 
   test('achievements collected before the tiers count as their tiers', () {

@@ -112,8 +112,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final forged = result == 'booster'
         ? null
         : forgeCard(best, birdById(best.birdId), result);
-    await store.craft(picked, forged);
-    if (!mounted) return;
+    if (!await store.craft(picked, forged) || !mounted) return;
     setState(_picked.clear);
     final here = ModalRoute.of(context);
     Navigator.of(context).popUntil((r) => r == here || r.isFirst);

@@ -265,15 +265,27 @@ class Store extends ChangeNotifier {
   ));
 
   /// Completed and not collected yet: its badge glows until tapped.
-  bool claimable(SeriesState s) =>
-      s.complete && !_collected.contains(_collectKey(s));
+  bool claimable(SeriesState s) => s.complete && !_isCollected(s);
+
+  /// A series' reward is earned once, in any region (2026-12-04: changing region let the
+  /// same series be collected again and again).
+  bool _isCollected(SeriesState s) => s.series == null
+      ? _collected.contains(_collectKey(s))
+      : _collected.any((k) => k.endsWith(':${s.id}'));
 
   /// Anything to collect on the Series screen (a dot on its button).
   bool get anyClaimable => seriesNow.any(claimable);
 
   /// Collects a completed series or achievement: a card of its guaranteed [SeriesState.reward]
   /// rarity, of one of the series' birds (an achievement: a bird drafted as for a ring).
-  Future<CardData> claim(SeriesState s, [Random? random]) async {
+  /// Null when already collected: marked before any await, so a repeated tap on the badge
+  /// gets nothing (2026-12-04, like the forge).
+  Future<CardData?> claim(SeriesState s, [Random? random]) async {
+    if (!claimable(s)) return null;
+    final marked = _prefs.setStringList('seriesDone', [
+      ..._collected,
+      _collectKey(s),
+    ]); // the prefs cache changes at once
     random ??= Random();
     final bird = s.birds.isNotEmpty
         ? s.birds[random.nextInt(s.birds.length)]
@@ -291,8 +303,8 @@ class Store extends ChangeNotifier {
       recording: bird.recordings.firstOrNull?.file,
       random: random,
     );
+    await marked;
     await _add(card);
-    await _prefs.setStringList('seriesDone', [..._collected, _collectKey(s)]);
     notifyListeners();
     return card;
   }
@@ -966,8 +978,12 @@ class Store extends ChangeNotifier {
 
   /// Crafting (Plus): [used] leave the collection; [forged] joins it, or 2 bonus boosters
   /// when null. Not kept in [given]: that counts trades (the Trader achievement).
-  Future<void> craft(List<CardData> used, CardData? forged) async {
+  /// False when one of [used] is gone already: a repeated tap on Forge used to forge the
+  /// same cards again and again (checked before any await: [cards] changes at once).
+  Future<bool> craft(List<CardData> used, CardData? forged) async {
     final gone = {for (final c in used) c.key};
+    final owned = {for (final c in cards) c.key};
+    if (!gone.every(owned.contains)) return false;
     await _saveCards([
       for (final c in cards)
         if (!gone.contains(c.key)) c,
@@ -982,6 +998,7 @@ class Store extends ChangeNotifier {
       await _prefs.setInt('crafted', crafted + 1);
     }
     notifyListeners();
+    return true;
   }
 
   /// Ids of birds guessed wrong and not yet won as a card.

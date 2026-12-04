@@ -174,7 +174,9 @@ Future<bool> download(String path) async {
     if (r.statusCode != 200) return false;
     final f = localFile(path);
     await f.parent.create(recursive: true);
-    await f.writeAsBytes(r.bodyBytes);
+    // Written aside, then renamed: a half-written file was taken as already there.
+    await File('${f.path}.part').writeAsBytes(r.bodyBytes);
+    await File('${f.path}.part').rename(f.path);
     return true;
   } on Exception {
     return false;

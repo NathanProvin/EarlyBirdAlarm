@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:intl/intl.dart';
 
 import '../birds.dart';
@@ -104,7 +105,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
   Future<void> _collect(SeriesState s) async {
     unawaited(HapticFeedback.mediumImpact());
     final card = await store.claim(s);
-    if (!mounted) return;
+    if (card == null || !mounted) return;
     final l = AppLocalizations.of(context);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -114,6 +115,12 @@ class _SeriesScreenState extends State<SeriesScreen> {
         ),
       ),
     );
+    // The first achievement card: a happy moment for Google's review sheet (2026-12-04,
+    // user). Asked once, shared with the 15-cards ask in ring.dart; never gated.
+    if (s.series == null && !store.reviewAsked) {
+      store.reviewAsked = true;
+      unawaited(InAppReview.instance.requestReview());
+    }
     if (mounted) setState(() {});
   }
 
