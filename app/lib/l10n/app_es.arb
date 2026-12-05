@@ -359,5 +359,19 @@
   "goalBirdCaller": "{count, plural, =1{1 ave llamada con el Reclamo} other{{count} aves llamadas con el Reclamo}}",
   "goalExplorer": "Cartas de {count} zonas del mundo",
   "goalScore": "{count} puntos",
-  "goalPodium": "Llegar al {top} % superior de la clasificación mundial de un mes"
+  "goalPodium": "Llegar al {top} % superior de la clasificación mundial de un mes",
+  "challengeMinRarity": "Rareza mínima",
+  "challengeSend": "Enviar desafío",
+  "challengeYourBet": "Tu apuesta",
+  "challengeTheirBet": "Su apuesta",
+  "challengeBetRule": "Al menos una carta {rarity} o mejor",
+  "challengeCancelled": "Desafío cancelado.",
+  "duelRound": "Ronda {n}/{total}",
+  "duelSuddenDeath": "Muerte súbita",
+  "duelWon": "¡Has ganado!",
+  "duelLost": "Has perdido",
+  "duelDraw": "Empate: apuestas devueltas",
+  "duelGiveUp": "Rendirse (pierdes tu apuesta)",
+  "duelWaiting": "Esperando a {name}…",
+  "duelBack": "Volver al duelo"
 }

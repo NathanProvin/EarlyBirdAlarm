@@ -140,7 +140,7 @@ class _TradeScreenState extends State<TradeScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _Picker(initial: t.mine, locked: _locked),
+      builder: (_) => CardPicker(initial: t.mine, locked: _locked),
     );
     if (picked != null) await _run(() => setOffer(t, picked));
   }
@@ -220,7 +220,7 @@ class _TradeScreenState extends State<TradeScreen> {
       children: [
         Text(l.youGive, style: text.titleMedium),
         const SizedBox(height: 8),
-        _Offer(
+        OfferRow(
           cards: t.mine,
           empty: l.nothingYet,
           onAdd: () => _pick(t),
@@ -229,7 +229,7 @@ class _TradeScreenState extends State<TradeScreen> {
         const SizedBox(height: 24),
         Text(l.youGet, style: text.titleMedium),
         const SizedBox(height: 8),
-        _Offer(cards: t.theirs, empty: l.nothingYet),
+        OfferRow(cards: t.theirs, empty: l.nothingYet),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.collections_bookmark_outlined),
@@ -304,8 +304,9 @@ class _TradeScreenState extends State<TradeScreen> {
 }
 
 /// One side's offer: small cards in a row, and an "add" tile for this phone's side.
-class _Offer extends StatelessWidget {
-  const _Offer({
+class OfferRow extends StatelessWidget {
+  const OfferRow({
+    super.key,
     required this.cards,
     required this.empty,
     this.onAdd,
@@ -524,17 +525,23 @@ class _FriendCollection extends StatelessWidget {
 }
 
 /// Choose the cards to give: the whole collection, duplicates first, up to
-/// [maxTradeCards].
-class _Picker extends StatefulWidget {
-  const _Picker({required this.initial, this.locked = const {}});
+/// [max] (a trade's [maxTradeCards]; a challenge's bet reuses it).
+class CardPicker extends StatefulWidget {
+  const CardPicker({
+    required this.initial,
+    this.locked = const {},
+    this.max = maxTradeCards,
+    super.key,
+  });
   final List<CardData> initial;
+  final int max;
   final Set<String> locked; // offered in another trade: not available here
 
   @override
-  State<_Picker> createState() => _PickerState();
+  State<CardPicker> createState() => _CardPickerState();
 }
 
-class _PickerState extends State<_Picker> {
+class _CardPickerState extends State<CardPicker> {
   late final _chosen = {for (final c in widget.initial) c.key};
 
   @override
@@ -553,7 +560,7 @@ class _PickerState extends State<_Picker> {
               cards: sorted,
               chosen: _chosen,
               onTap: (c) => setState(() {
-                if (!_chosen.remove(c.key) && _chosen.length < maxTradeCards) {
+                if (!_chosen.remove(c.key) && _chosen.length < widget.max) {
                   _chosen.add(c.key);
                 }
               }),
@@ -569,7 +576,7 @@ class _PickerState extends State<_Picker> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
               ),
-              child: Text('${l.done} (${_chosen.length}/$maxTradeCards)'),
+              child: Text('${l.done} (${_chosen.length}/${widget.max})'),
             ),
           ),
         ],

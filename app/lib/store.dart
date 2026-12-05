@@ -962,6 +962,27 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A challenge's bet (remote_challenge.dart): [out] leaves for the escrow, [back] joins
+  /// (a bet returned, cards won), [lost] goes to [given] so series progress stays.
+  Future<void> stake(
+    List<CardData> out,
+    List<CardData> back, [
+    List<CardData> lost = const [],
+  ]) async {
+    final gone = {for (final c in out) c.key};
+    await _saveCards([
+      for (final c in cards)
+        if (!gone.contains(c.key)) c,
+      ...back,
+    ], lost.isEmpty ? null : [...given, ...lost]);
+    final won = {for (final c in back) c.birdId};
+    await _prefs.setStringList('heard', [
+      for (final id in heard)
+        if (!won.contains(id)) id,
+    ]);
+    notifyListeners();
+  }
+
   /// Monthly ranking rewards collected, kept in seriesDone ('rank:202610') so the backup
   /// carries them: a reinstall or another phone can't collect one twice.
   bool rankCollected(String month) => _collected.contains('rank:$month');

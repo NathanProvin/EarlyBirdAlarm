@@ -1330,4 +1330,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String goalPodium(String top) {
     return 'Atteindre le top $top % du classement mondial d\'un mois';
   }
+
+  @override
+  String get challengeMinRarity => 'Rareté minimale';
+
+  @override
+  String get challengeSend => 'Envoyer le défi';
+
+  @override
+  String get challengeYourBet => 'Ta mise';
+
+  @override
+  String get challengeTheirBet => 'Sa mise';
+
+  @override
+  String challengeBetRule(String rarity) {
+    return 'Au moins une carte $rarity ou mieux';
+  }
+
+  @override
+  String get challengeCancelled => 'Défi annulé.';
+
+  @override
+  String duelRound(int n, int total) {
+    return 'Manche $n/$total';
+  }
+
+  @override
+  String get duelSuddenDeath => 'Mort subite';
+
+  @override
+  String get duelWon => 'Tu as gagné !';
+
+  @override
+  String get duelLost => 'Tu as perdu';
+
+  @override
+  String get duelDraw => 'Égalité : mises rendues';
+
+  @override
+  String get duelGiveUp => 'Abandonner (tu perds ta mise)';
+
+  @override
+  String duelWaiting(String name) {
+    return 'En attente de $name…';
+  }
+
+  @override
+  String get duelBack => 'Reprendre le duel';
 }

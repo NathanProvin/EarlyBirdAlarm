@@ -39,7 +39,7 @@ class RingScreen extends StatefulWidget {
   State<RingScreen> createState() => _RingScreenState();
 }
 
-enum _Mark { none, picked, correct, wrong, faded }
+enum QuizMark { none, picked, correct, wrong, faded }
 
 class _RingScreenState extends State<RingScreen> {
   late final Map<String, dynamic> _payload = _parsePayload(
@@ -127,11 +127,11 @@ class _RingScreenState extends State<RingScreen> {
     super.dispose();
   }
 
-  _Mark _markOf(Bird b) => switch (_tapped) {
-    null => _Mark.none,
-    _ when b == _bird => _Mark.correct, // the answer is always shown
-    final t when b == t => _Mark.wrong,
-    _ => _Mark.faded, // greyed: still there to compare
+  QuizMark _markOf(Bird b) => switch (_tapped) {
+    null => QuizMark.none,
+    _ when b == _bird => QuizMark.correct, // the answer is always shown
+    final t when b == t => QuizMark.wrong,
+    _ => QuizMark.faded, // greyed: still there to compare
   };
 
   /// The birds to compare after a wrong guess: the 4 choices, or with a typed guess
@@ -305,21 +305,21 @@ class _RingScreenState extends State<RingScreen> {
                                 Expanded(
                                   child: Padding(
                                     padding: const EdgeInsets.all(6),
-                                    child: _Choice(
+                                    child: QuizChoice(
                                       bird: bird,
                                       name: bird.nameIn(l.localeName),
                                       // The bird being heard is back in colour.
                                       mark:
                                           _playing == bird &&
-                                              _markOf(bird) == _Mark.faded
-                                          ? _Mark.none
+                                              _markOf(bird) == QuizMark.faded
+                                          ? QuizMark.none
                                           : _markOf(bird),
                                       onTap: () => _listen(bird),
                                       play: _playing != bird
-                                          ? _Play.idle
+                                          ? QuizPlay.idle
                                           : _loading
-                                          ? _Play.loading
-                                          : _Play.playing,
+                                          ? QuizPlay.loading
+                                          : QuizPlay.playing,
                                     ),
                                   ),
                                 ),
@@ -346,7 +346,7 @@ class _RingScreenState extends State<RingScreen> {
                                 Expanded(
                                   child: Padding(
                                     padding: const EdgeInsets.all(6),
-                                    child: _Choice(
+                                    child: QuizChoice(
                                       bird: bird,
                                       name: bird.nameIn(l.localeName),
                                       mark: _markOf(bird),
@@ -492,11 +492,11 @@ class _TypedGuessState extends State<_TypedGuess> {
     if (mounted) widget.onGuess(bird);
   }
 
-  _Mark _markOf(Bird b) => switch (widget.tapped) {
-    null when _picked == null => _Mark.none,
-    null => b == _picked ? _Mark.picked : _Mark.faded,
-    _ when b == widget.answer => _Mark.correct,
-    _ => _Mark.wrong, // only the pick and the answer are shown
+  QuizMark _markOf(Bird b) => switch (widget.tapped) {
+    null when _picked == null => QuizMark.none,
+    null => b == _picked ? QuizMark.picked : QuizMark.faded,
+    _ when b == widget.answer => QuizMark.correct,
+    _ => QuizMark.wrong, // only the pick and the answer are shown
   };
 
   @override
@@ -597,22 +597,22 @@ class _TypedGuessState extends State<_TypedGuess> {
 }
 
 /// After a guess: a green (✓, a pulse) or red (✕, a shake) frame, the others fading;
-/// [_Mark.picked] frames the Expert pick in the accent while it's being checked.
+/// [QuizMark.picked] frames the Expert pick in the accent while it's being checked.
 class _Marked extends StatelessWidget {
   const _Marked({required this.mark, required this.child, this.width = 6});
-  final _Mark mark;
+  final QuizMark mark;
   final Widget child;
   final double width; // of the frame
 
   @override
   Widget build(BuildContext context) {
     final color = switch (mark) {
-      _Mark.correct => moss,
-      _Mark.wrong => brick,
-      _Mark.picked => Theme.of(context).colorScheme.primary,
+      QuizMark.correct => moss,
+      QuizMark.wrong => brick,
+      QuizMark.picked => Theme.of(context).colorScheme.primary,
       _ => Colors.transparent,
     };
-    final grey = mark == _Mark.faded;
+    final grey = mark == QuizMark.faded;
     return AnimatedOpacity(
       opacity: grey ? 0.55 : 1,
       duration: const Duration(milliseconds: 300),
@@ -623,11 +623,11 @@ class _Marked extends StatelessWidget {
           tween: Tween(begin: 0, end: 1),
           duration: const Duration(milliseconds: 600),
           builder: (_, t, child) => switch (mark) {
-            _Mark.correct => Transform.scale(
+            QuizMark.correct => Transform.scale(
               scale: 1 + 0.06 * sin(pi * t),
               child: child,
             ),
-            _Mark.wrong => Transform.translate(
+            QuizMark.wrong => Transform.translate(
               offset: Offset(12 * sin(t * pi * 6) * (1 - t), 0),
               child: child,
             ),
@@ -682,12 +682,12 @@ const _greyscale = <double>[
 /// song plays, an outline and a square in the accent; a spinner while it loads.
 class _PlayBadge extends StatelessWidget {
   const _PlayBadge(this.play);
-  final _Play play;
+  final QuizPlay play;
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
-    final on = play != _Play.idle;
+    final on = play != QuizPlay.idle;
     // The outline is painted over the circle (foregroundDecoration), so it takes no room
     // from the icon: the triangle and the square sit at the exact centre.
     return ClipOval(
@@ -709,7 +709,7 @@ class _PlayBadge extends StatelessWidget {
               width: on ? 3 : 1.5,
             ),
           ),
-          child: play == _Play.loading
+          child: play == QuizPlay.loading
               ? SizedBox.square(
                   dimension: 30,
                   child: CircularProgressIndicator(
@@ -729,10 +729,11 @@ class _PlayBadge extends StatelessWidget {
 }
 
 /// A choice's song while comparing: null before (the quiz itself).
-enum _Play { idle, loading, playing }
+enum QuizPlay { idle, loading, playing }
 
-class _Choice extends StatelessWidget {
-  const _Choice({
+class QuizChoice extends StatelessWidget {
+  const QuizChoice({
+    super.key,
     required this.bird,
     required this.name,
     required this.mark,
@@ -741,9 +742,9 @@ class _Choice extends StatelessWidget {
   });
   final Bird bird;
   final String name;
-  final _Mark mark;
+  final QuizMark mark;
   final VoidCallback onTap;
-  final _Play? play;
+  final QuizPlay? play;
 
   @override
   Widget build(BuildContext context) {

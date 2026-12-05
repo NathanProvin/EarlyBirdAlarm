@@ -130,6 +130,45 @@ service cloud.firestore {
         && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid)
         && (!swapping(resource.data) || (resource.data.aDone && resource.data.bDone));
     }
+    // Challenges between friends (2026-12-04), one per pair: challenges/{a}_{b}, the two
+    // uids sorted. The challenger creates it with the settings and the rounds; then each
+    // side writes only its own bet, agreement, answers, end ('quit' / 'claim') and done
+    // flag. Answers and ends only once both agreed the same hash (the duel), and then the
+    // bets are frozen. Deleted before the duel, or once both phones applied the result.
+    match /challenges/{id} {
+      function started(d) { return d.aOk != null && d.aOk == d.bOk; }
+      allow read: if signedIn()
+        && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid
+          || request.auth.uid in id.split('_'));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['a', 'b', 'by', 'level', 'tier', 'rounds', 'aCards', 'bCards', 'aOk', 'bOk', 'aAns', 'bAns', 'aEnd', 'bEnd', 'aDone', 'bDone', 'created'])
+        && request.resource.data.a < request.resource.data.b
+        && id == request.resource.data.a + '_' + request.resource.data.b
+        && request.resource.data.by == request.auth.uid
+        && request.auth.uid in [request.resource.data.a, request.resource.data.b]
+        && exists(/databases/$(database)/documents/friends/$(request.resource.data.a)/list/$(request.resource.data.b))
+        && request.resource.data.level is int && request.resource.data.tier is string
+        && request.resource.data.rounds is list && request.resource.data.rounds.size() <= 40
+        && request.resource.data.aCards.size() == 0 && request.resource.data.bCards.size() == 0
+        && request.resource.data.aOk == null && request.resource.data.bOk == null
+        && request.resource.data.aAns.size() == 0 && request.resource.data.bAns.size() == 0
+        && request.resource.data.aEnd == null && request.resource.data.bEnd == null
+        && request.resource.data.aDone == false && request.resource.data.bDone == false;
+      allow update: if signedIn()
+        && request.resource.data.aCards.size() <= 30 && request.resource.data.bCards.size() <= 30
+        && request.resource.data.aAns.size() <= 40 && request.resource.data.bAns.size() <= 40
+        && ((request.auth.uid == resource.data.a
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aCards', 'aOk', 'aAns', 'aEnd', 'aDone']))
+          || (request.auth.uid == resource.data.b
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bCards', 'bOk', 'bAns', 'bEnd', 'bDone'])))
+        && ((started(resource.data)
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aCards', 'bCards', 'aOk', 'bOk']))
+          || (!started(resource.data)
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aAns', 'bAns', 'aEnd', 'bEnd', 'aDone', 'bDone'])));
+      allow delete: if signedIn()
+        && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid)
+        && (!started(resource.data) || (resource.data.aDone && resource.data.bDone));
+    }
     // The monthly world ranking (2026-11-23): ranks/{month}/players/{uid} = {name, points,
     // avatar?}, month = UTC year * 100 + month ("202611"), or "all" for the all-time board
     // (2026-11-27). Everyone signed in reads it (the top 10, counts for a rank); a player

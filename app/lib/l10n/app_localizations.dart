@@ -2261,6 +2261,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reach the top {top} % of a month\'s world ranking'**
   String goalPodium(String top);
+
+  /// No description provided for @challengeMinRarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum rarity'**
+  String get challengeMinRarity;
+
+  /// No description provided for @challengeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send challenge'**
+  String get challengeSend;
+
+  /// No description provided for @challengeYourBet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bet'**
+  String get challengeYourBet;
+
+  /// No description provided for @challengeTheirBet.
+  ///
+  /// In en, this message translates to:
+  /// **'Their bet'**
+  String get challengeTheirBet;
+
+  /// No description provided for @challengeBetRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one {rarity} card or better'**
+  String challengeBetRule(String rarity);
+
+  /// No description provided for @challengeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge cancelled.'**
+  String get challengeCancelled;
+
+  /// No description provided for @duelRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n}/{total}'**
+  String duelRound(int n, int total);
+
+  /// No description provided for @duelSuddenDeath.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudden death'**
+  String get duelSuddenDeath;
+
+  /// No description provided for @duelWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You won!'**
+  String get duelWon;
+
+  /// No description provided for @duelLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost'**
+  String get duelLost;
+
+  /// No description provided for @duelDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw: bets returned'**
+  String get duelDraw;
+
+  /// No description provided for @duelGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up (you lose your bet)'**
+  String get duelGiveUp;
+
+  /// No description provided for @duelWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}…'**
+  String duelWaiting(String name);
+
+  /// No description provided for @duelBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the duel'**
+  String get duelBack;
 }
 
 class _AppLocalizationsDelegate

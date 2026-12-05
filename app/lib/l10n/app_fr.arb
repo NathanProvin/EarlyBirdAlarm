@@ -359,5 +359,19 @@
   "goalBirdCaller": "{count, plural, =1{1 oiseau appelé avec la Repasse} other{{count} oiseaux appelés avec la Repasse}}",
   "goalExplorer": "Des cartes de {count} zones du monde",
   "goalScore": "{count} points",
-  "goalPodium": "Atteindre le top {top} % du classement mondial d'un mois"
+  "goalPodium": "Atteindre le top {top} % du classement mondial d'un mois",
+  "challengeMinRarity": "Rareté minimale",
+  "challengeSend": "Envoyer le défi",
+  "challengeYourBet": "Ta mise",
+  "challengeTheirBet": "Sa mise",
+  "challengeBetRule": "Au moins une carte {rarity} ou mieux",
+  "challengeCancelled": "Défi annulé.",
+  "duelRound": "Manche {n}/{total}",
+  "duelSuddenDeath": "Mort subite",
+  "duelWon": "Tu as gagné !",
+  "duelLost": "Tu as perdu",
+  "duelDraw": "Égalité : mises rendues",
+  "duelGiveUp": "Abandonner (tu perds ta mise)",
+  "duelWaiting": "En attente de {name}…",
+  "duelBack": "Reprendre le duel"
 }

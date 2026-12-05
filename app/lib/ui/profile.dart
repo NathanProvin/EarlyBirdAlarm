@@ -14,6 +14,7 @@ import '../main.dart';
 import '../names.dart';
 import '../profile.dart';
 import 'card.dart';
+import 'challenge.dart';
 import 'collection.dart';
 import 'share.dart';
 import 'theme.dart';
@@ -1115,11 +1116,12 @@ class FriendScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          // To come: shown so players know (2026-11-13, user).
           FilledButton.tonalIcon(
-            onPressed: null,
             icon: const Icon(Icons.sports_esports_outlined),
-            label: Text('${l.challenge} · ${l.comingSoon}'),
+            label: Text(l.challenge),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ChallengeScreen(friend)),
+            ),
           ),
         ],
       ),

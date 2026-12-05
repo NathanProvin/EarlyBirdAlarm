@@ -97,7 +97,7 @@ The production release: no risky features. Order below = build order, one releas
 - [ ] Upload the 1.4.1+10 bundle to the closed track, then production
 
 ## Later
-- **Challenges between friends** (brainstormed 2026-11-27, not green-lit): async 5-bird duel on a `challenges/{a}_{b}` doc (trade pattern), or a real-time 3-lives duel with wagered cards held in escrow in the duel doc (removed from both collections at the start, so a loser going offline can't keep them; leaving = loss); cheatable while cards are rolled on the phone.
+- **Challenges between friends**: Phase 1 built 2026-12-04 (`challenge.dart`, `remote_challenge.dart`, `ui/challenge.dart`): difficulty Easy/Medium/Hard (no Expert: typed names list only the region's birds), minimum bet rarity, unequal bets up to 30 cards, 3 lives, no points, 20 rounds then sudden death, 3-2-1 after the friend's answer, 15 s silence = loss, bets in escrow from the start, lost cards kept in `given`. App open only. Phase 2: lock bet cards from trades/forge, unstick abandoned duels, notifications, duel animations.
 - [x] **Achievements balance** (user, 2026-11-24): done the same day, see decisions.md "Achievements and series".
 - **Region UI:** rework the picker, names and collection views (the 2° grid stays).
 - **iOS:** AlarmKit (iOS 26+; check custom sounds), Sign in with Apple, StoreKit products; remote trades and backup already cross-platform. $99 / year, cloud Mac builds, a real iPhone.

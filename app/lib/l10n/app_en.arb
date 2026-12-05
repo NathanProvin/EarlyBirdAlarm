@@ -414,5 +414,22 @@
   "goalScore": "{count} points",
   "@goalScore": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "goalPodium": "Reach the top {top} % of a month's world ranking",
-  "@goalPodium": {"placeholders": {"top": {"type": "String"}}}
+  "@goalPodium": {"placeholders": {"top": {"type": "String"}}},
+  "challengeMinRarity": "Minimum rarity",
+  "challengeSend": "Send challenge",
+  "challengeYourBet": "Your bet",
+  "challengeTheirBet": "Their bet",
+  "challengeBetRule": "At least one {rarity} card or better",
+  "@challengeBetRule": {"placeholders": {"rarity": {"type": "String"}}},
+  "challengeCancelled": "Challenge cancelled.",
+  "duelRound": "Round {n}/{total}",
+  "@duelRound": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "duelSuddenDeath": "Sudden death",
+  "duelWon": "You won!",
+  "duelLost": "You lost",
+  "duelDraw": "Draw: bets returned",
+  "duelGiveUp": "Give up (you lose your bet)",
+  "duelWaiting": "Waiting for {name}…",
+  "@duelWaiting": {"placeholders": {"name": {"type": "String"}}},
+  "duelBack": "Back to the duel"
 }

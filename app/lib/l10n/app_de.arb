@@ -359,5 +359,19 @@
   "goalBirdCaller": "{count, plural, =1{1 Vogel mit dem Lockruf gerufen} other{{count} Vögel mit dem Lockruf gerufen}}",
   "goalExplorer": "Karten aus {count} Weltgegenden",
   "goalScore": "{count} Punkte",
-  "goalPodium": "Die besten {top} % der monatlichen Weltrangliste erreichen"
+  "goalPodium": "Die besten {top} % der monatlichen Weltrangliste erreichen",
+  "challengeMinRarity": "Mindestseltenheit",
+  "challengeSend": "Herausforderung senden",
+  "challengeYourBet": "Dein Einsatz",
+  "challengeTheirBet": "Einsatz des Gegenübers",
+  "challengeBetRule": "Mindestens eine Karte {rarity} oder besser",
+  "challengeCancelled": "Herausforderung abgebrochen.",
+  "duelRound": "Runde {n}/{total}",
+  "duelSuddenDeath": "Sudden Death",
+  "duelWon": "Du hast gewonnen!",
+  "duelLost": "Du hast verloren",
+  "duelDraw": "Unentschieden: Einsätze zurück",
+  "duelGiveUp": "Aufgeben (dein Einsatz ist verloren)",
+  "duelWaiting": "Warten auf {name}…",
+  "duelBack": "Zurück zum Duell"
 }

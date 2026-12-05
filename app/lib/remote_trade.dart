@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'cards.dart';
+import 'remote_challenge.dart';
 import 'store.dart';
 import 'trade.dart';
 
@@ -118,7 +119,8 @@ Future<void> sweepTrades(Store store) async {
         waiting = true;
       }
     }
-    store.tradeWaiting = waiting;
+    store.tradeWaiting =
+        await sweepChallenges(store).catchError((Object _) => false) || waiting;
   } on Exception catch (e) {
     debugPrint('trade: $e');
   }
