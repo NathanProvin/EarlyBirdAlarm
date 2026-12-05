@@ -2483,6 +2483,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Reveal the card} other{Reveal the {count} cards}}'**
   String duelReveal(int count);
+
+  /// No description provided for @viewSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get viewSelected;
 }
 
 class _AppLocalizationsDelegate

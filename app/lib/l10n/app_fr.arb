@@ -396,5 +396,6 @@
   "notesTry": "Essayer !",
   "challengeWith": "Défier…",
   "duelSpoils": "Gagnée contre {name}",
-  "duelReveal": "{count, plural, =1{Révéler la carte} other{Révéler les {count} cartes}}"
+  "duelReveal": "{count, plural, =1{Révéler la carte} other{Révéler les {count} cartes}}",
+  "viewSelected": "Choisies"
 }

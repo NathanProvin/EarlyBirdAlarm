@@ -123,17 +123,25 @@ Future<List<CardData>> settle(Store store, Challenge c) async {
   var won = const <CardData>[];
   if (!store.tradesApplied.contains(key)) {
     final staked = store.tradesApplied.contains(_key(c, 'stake'));
+    // The bet back, minus any card still here or traded away meanwhile (bets weren't
+    // locked from trades before 2026-12-05): a card never comes back twice.
+    final since = c.created ?? DateTime.now();
+    final here = {
+      for (final x in store.cards) x.key,
+      for (final x in store.given)
+        if (x.traded?.isAfter(since) ?? false) x.key,
+    };
+    final back = [
+      if (staked)
+        for (final x in c.myBet)
+          if (!here.contains(x.key)) x,
+    ];
     switch (result) {
       case 'me':
         won = c.theirBet;
-        await store.stake(
-          const [],
-          [if (staked) ...c.myBet, ...won],
-          const [],
-          true,
-        );
+        await store.stake(const [], [...back, ...won], const [], true);
       case 'draw':
-        if (staked) await store.stake(const [], c.myBet);
+        if (back.isNotEmpty) await store.stake(const [], back);
       default: // lost: the bet goes, if this phone never held it out
         await store.stake(staked ? const [] : c.myBet, const [], c.myBet);
     }
@@ -147,6 +155,14 @@ Future<List<CardData>> settle(Store store, Challenge c) async {
   }
   return won;
 }
+
+/// The cards this player bet in challenges not started yet (but [except]'s): locked out
+/// of trades and other bets, as trades' cards are (a card in both came back twice).
+Future<Set<String>> betCards({String? except}) async => {
+  for (final c in await myChallenges())
+    if (!c.started && c.friend != except)
+      for (final x in c.myBet) x.key,
+};
 
 /// This player's challenges.
 Future<List<Challenge>> myChallenges() async {

@@ -425,7 +425,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final t in [null, ...cardTiers])
-                    _RarityDot(
+                    RarityDot(
                       color: t == null ? null : rarityColor[t],
                       label: t == null ? l.allRarities : rarityName(l, t),
                       selected: _tier == t,
@@ -617,7 +617,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 l.searchCollection,
                 () => showSearch(
                   context: context,
-                  delegate: _CollectionSearch(l.searchCollection),
+                  delegate: CollectionSearch(l.searchCollection),
                 ),
                 const _Round(icon: Icons.search),
               ),
@@ -1231,9 +1231,12 @@ bool nameMatches(Bird bird, String query, String locale) =>
     );
 
 /// Search the species of the collection by name, in the app's language, English or Latin;
-/// the matches update as the user types. A match opens its best card.
-class _CollectionSearch extends SearchDelegate<void> {
-  _CollectionSearch(String hint) : super(searchFieldLabel: hint);
+/// the matches update as the user types. A match opens its best card; with [pick] (the
+/// trade's card picker, 2026-12-05), it is returned instead, to show its copies.
+class CollectionSearch extends SearchDelegate<Bird?> {
+  CollectionSearch(String hint, {this.pick = false})
+    : super(searchFieldLabel: hint);
+  final bool pick;
 
   @override
   ThemeData appBarTheme(BuildContext context) {
@@ -1311,11 +1314,13 @@ class _CollectionSearch extends SearchDelegate<void> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CardPager(entries: matches, initial: i),
-            ),
-          ),
+          onTap: pick
+              ? () => close(context, bird)
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CardPager(entries: matches, initial: i),
+                  ),
+                ),
         );
       },
     );
@@ -1324,8 +1329,9 @@ class _CollectionSearch extends SearchDelegate<void> {
 
 /// One rarity choice in the filter: a filled circle in [color], or an empty one for
 /// all; the chosen one gets a ring.
-class _RarityDot extends StatelessWidget {
-  const _RarityDot({
+class RarityDot extends StatelessWidget {
+  const RarityDot({
+    super.key,
     required this.color,
     required this.label,
     required this.selected,

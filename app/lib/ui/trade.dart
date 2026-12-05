@@ -10,6 +10,7 @@ import '../invites.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../profile.dart';
+import '../remote_challenge.dart';
 import '../remote_trade.dart';
 import '../trade.dart';
 import 'account.dart';
@@ -123,10 +124,16 @@ class _TradeScreenState extends State<TradeScreen> {
   void initState() {
     super.initState();
     openFriend = widget.friend.uid;
-    myTrades().then((all) {
+    Future.wait([myTrades(), betCards()]).then((r) {
       if (!mounted) return;
+      final all = r[0] as List<RemoteTrade>;
       final here = all.where((t) => t.friend == widget.friend.uid).firstOrNull;
-      setState(() => _locked = lockedCards(all, except: here?.id));
+      setState(
+        () => _locked = {
+          ...lockedCards(all, except: here?.id),
+          ...r[1] as Set<String>,
+        },
+      );
     }, onError: (Object _) {});
   }
 
@@ -393,7 +400,15 @@ class OfferRow extends StatelessWidget {
 /// bird or how good), 2 per row, with a Collected / Duplicates switch (Duplicates: every
 /// identical copy but the best: same bird, rarity and art). [chosen] and [onTap]: picking; else a tap opens the card.
 class _CardGrid extends StatefulWidget {
-  const _CardGrid({required this.cards, this.chosen, this.onTap});
+  const _CardGrid({
+    required this.cards,
+    this.chosen,
+    this.onTap,
+    this.spareFrom,
+  });
+  // The whole collection, when [cards] leaves some out (locked): a spare stays a spare
+  // even when the best copy is locked, as in the collection's Duplicates.
+  final List<CardData>? spareFrom;
   final List<CardData>
   cards; // in display order, birds known to this phone only
   final Set<String>? chosen;
@@ -404,93 +419,182 @@ class _CardGrid extends StatefulWidget {
 }
 
 class _CardGridState extends State<_CardGrid> {
-  bool _spares = false;
+  // The filters (2026-12-05, user): every card, the spare copies (as the collection's
+  // Duplicates) or, when choosing, the cards chosen; one species from the search; one
+  // rarity.
+  _Show _show = _Show.all;
+  Bird? _bird;
+  String? _tier;
+
+  /// The collection's search; a species picked shows only its copies.
+  Future<void> _search() async {
+    final l = AppLocalizations.of(context);
+    final bird = await showSearch(
+      context: context,
+      delegate: CollectionSearch(l.searchCollection, pick: true),
+    );
+    if (bird != null && mounted) setState(() => _bird = bird);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final spare = {for (final c in spareCards(widget.cards)) c.key};
-    final spares = [
+    final chosen = widget.chosen;
+    final listed = {for (final c in widget.cards) c.key};
+    final spare = {
+      for (final c in spareCards(widget.spareFrom ?? widget.cards))
+        if (listed.contains(c.key)) c.key,
+    };
+    final picked = [
       for (final c in widget.cards)
-        if (spare.contains(c.key)) c,
+        if (chosen?.contains(c.key) ?? false) c,
     ];
-    final shown = _spares ? spares : widget.cards;
+    final shown = [
+      for (final c in widget.cards)
+        if (switch (_show) {
+              _Show.all => true,
+              _Show.spares => spare.contains(c.key),
+              _Show.chosen => chosen?.contains(c.key) ?? false,
+            } &&
+            (_bird == null || c.birdId == _bird!.id) &&
+            (_tier == null || cardRarity(c) == _tier))
+          c,
+    ];
     final entries = [
       for (final c in shown) (birdById(c.birdId)!, c as CardData?),
     ];
+    Widget label(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.fade, softWrap: false);
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: false,
-                label: Text('${l.viewAll} (${widget.cards.length})'),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: SegmentedButton<_Show>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: _Show.all,
+                      label: label('${l.viewAll} (${widget.cards.length})'),
+                    ),
+                    ButtonSegment(
+                      value: _Show.spares,
+                      label: label('${l.viewDuplicates} (${spare.length})'),
+                    ),
+                    if (chosen != null)
+                      ButtonSegment(
+                        value: _Show.chosen,
+                        label: label('${l.viewSelected} (${picked.length})'),
+                      ),
+                  ],
+                  selected: {_show},
+                  onSelectionChanged: (s) => setState(() => _show = s.single),
+                ),
               ),
-              ButtonSegment(
-                value: true,
-                label: Text('${l.viewDuplicates} (${spares.length})'),
-              ),
+              // The search lists this player's species: when choosing cards only.
+              if (widget.onTap != null)
+                IconButton.filledTonal(
+                  tooltip: l.searchCollection,
+                  icon: const Icon(Icons.search),
+                  onPressed: _search,
+                ),
             ],
-            selected: {_spares},
-            onSelectionChanged: (s) => setState(() => _spares = s.single),
           ),
         ),
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.68,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                for (final t in [null, ...cardTiers])
+                  RarityDot(
+                    color: t == null ? null : rarityColor[t],
+                    label: t == null ? l.allRarities : rarityName(l, t),
+                    selected: _tier == t,
+                    onTap: () => setState(() => _tier = t),
+                  ),
+              ],
             ),
-            itemCount: shown.length,
-            itemBuilder: (context, i) {
-              final c = shown[i];
-              final on = widget.chosen?.contains(c.key) ?? false;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  CardTile(
-                    bird: entries[i].$1,
-                    card: c,
-                    heard: false,
-                    onTap: widget.onTap != null
-                        ? () => widget.onTap!(c)
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  CardPager(entries: entries, initial: i),
+          ),
+        ),
+        if (_bird case final b?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InputChip(
+                avatar: ClipOval(child: BirdPhoto(b)),
+                label: Text(b.nameIn(l.localeName)),
+                onDeleted: () => setState(() => _bird = null),
+              ),
+            ),
+          ),
+        Expanded(
+          child: shown.isEmpty
+              ? Center(
+                  child: Text(
+                    l.noSpeciesFound,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                )
+              : GridView.builder(
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.68,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                  ),
+                  itemCount: shown.length,
+                  itemBuilder: (context, i) {
+                    final c = shown[i];
+                    final on = chosen?.contains(c.key) ?? false;
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CardTile(
+                          bird: entries[i].$1,
+                          card: c,
+                          heard: false,
+                          onTap: widget.onTap != null
+                              ? () => widget.onTap!(c)
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        CardPager(entries: entries, initial: i),
+                                  ),
+                                ),
+                        ),
+                        if (on)
+                          IgnorePointer(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: scheme.primary.withValues(alpha: 0.35),
+                                borderRadius: BorderRadius.circular(radius),
+                              ),
+                              child: Icon(
+                                Icons.check_circle,
+                                size: 48,
+                                color: scheme.onPrimary,
+                              ),
                             ),
                           ),
-                  ),
-                  if (on)
-                    IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(radius),
-                        ),
-                        child: Icon(
-                          Icons.check_circle,
-                          size: 48,
-                          color: scheme.onPrimary,
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
+                      ],
+                    );
+                  },
+                ),
         ),
       ],
     );
   }
 }
+
+enum _Show { all, spares, chosen }
 
 /// Cards sorted by card number, spare copies before each species' best; unknown birds
 /// (a catalog this phone hasn't got yet) left out.
@@ -571,6 +675,7 @@ class _CardPickerState extends State<CardPicker> {
           Expanded(
             child: _CardGrid(
               cards: sorted,
+              spareFrom: store.cards,
               chosen: _chosen,
               onTap: (c) => setState(() {
                 if (!_chosen.remove(c.key) && _chosen.length < widget.max) {
@@ -589,7 +694,10 @@ class _CardPickerState extends State<CardPicker> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
               ),
-              child: Text('${l.done} (${_chosen.length}/${widget.max})'),
+              child: Text(
+                '${l.done} (${sorted.where((c) => _chosen.contains(c.key)).length}'
+                '/${widget.max})',
+              ),
             ),
           ),
         ],

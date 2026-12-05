@@ -461,5 +461,6 @@
   "duelSpoils": "Won from {name}",
   "@duelSpoils": {"placeholders": {"name": {"type": "String"}}},
   "duelReveal": "{count, plural, =1{Reveal the card} other{Reveal the {count} cards}}",
-  "@duelReveal": {"placeholders": {"count": {"type": "int"}}}
+  "@duelReveal": {"placeholders": {"count": {"type": "int"}}},
+  "viewSelected": "Selected"
 }

@@ -396,5 +396,6 @@
   "notesTry": "Ausprobieren!",
   "challengeWith": "Herausfordern…",
   "duelSpoils": "Gewonnen gegen {name}",
-  "duelReveal": "{count, plural, =1{Karte aufdecken} other{{count} Karten aufdecken}}"
+  "duelReveal": "{count, plural, =1{Karte aufdecken} other{{count} Karten aufdecken}}",
+  "viewSelected": "Gewählt"
 }

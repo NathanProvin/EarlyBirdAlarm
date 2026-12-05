@@ -47,8 +47,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   void initState() {
     super.initState();
     openFriend = widget.friend.uid;
-    myTrades().then((all) {
-      if (mounted) setState(() => _locked = lockedCards(all));
+    // Cards in trades or in a bet with another friend can't go in this bet.
+    Future.wait([myTrades(), betCards(except: widget.friend.uid)]).then((r) {
+      if (!mounted) return;
+      setState(
+        () => _locked = {
+          ...lockedCards(r[0] as List<RemoteTrade>),
+          ...r[1] as Set<String>,
+        },
+      );
     }, onError: (Object _) {});
   }
 

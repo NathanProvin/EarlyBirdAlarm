@@ -396,5 +396,6 @@
   "notesTry": "¡Pruébalo!",
   "challengeWith": "Retar a…",
   "duelSpoils": "Ganada a {name}",
-  "duelReveal": "{count, plural, =1{Revelar la carta} other{Revelar las {count} cartas}}"
+  "duelReveal": "{count, plural, =1{Revelar la carta} other{Revelar las {count} cartas}}",
+  "viewSelected": "Elegidas"
 }
