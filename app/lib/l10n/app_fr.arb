@@ -394,5 +394,7 @@
   "notesRanking": "Nouveau classement : découvre qui a le plus d'espèces !",
   "notesChallenge": "Défie un ami : mise tes cartes, puis affronte tes amis en 1v1 !",
   "notesTry": "Essayer !",
-  "challengeWith": "Défier…"
+  "challengeWith": "Défier…",
+  "duelSpoils": "Gagnée contre {name}",
+  "duelReveal": "{count, plural, =1{Révéler la carte} other{Révéler les {count} cartes}}"
 }

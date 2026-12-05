@@ -394,5 +394,7 @@
   "notesRanking": "Neue Rangliste: Wer hat die meisten Arten?",
   "notesChallenge": "Fordere Freunde heraus: setze deine Karten und tritt 1v1 an!",
   "notesTry": "Ausprobieren!",
-  "challengeWith": "Herausfordern…"
+  "challengeWith": "Herausfordern…",
+  "duelSpoils": "Gewonnen gegen {name}",
+  "duelReveal": "{count, plural, =1{Karte aufdecken} other{{count} Karten aufdecken}}"
 }

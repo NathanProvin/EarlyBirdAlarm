@@ -1466,4 +1466,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get challengeWith => 'Défier…';
+
+  @override
+  String duelSpoils(String name) {
+    return 'Gagnée contre $name';
+  }
+
+  @override
+  String duelReveal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Révéler les $count cartes',
+      one: 'Révéler la carte',
+    );
+    return '$_temp0';
+  }
 }

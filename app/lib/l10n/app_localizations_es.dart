@@ -1460,4 +1460,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get challengeWith => 'Retar a…';
+
+  @override
+  String duelSpoils(String name) {
+    return 'Ganada a $name';
+  }
+
+  @override
+  String duelReveal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revelar las $count cartas',
+      one: 'Revelar la carta',
+    );
+    return '$_temp0';
+  }
 }

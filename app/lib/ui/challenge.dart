@@ -18,6 +18,7 @@ import 'card.dart';
 import 'collection.dart';
 import 'profile.dart';
 import 'ring.dart';
+import 'series.dart';
 import 'theme.dart';
 import 'trade.dart';
 
@@ -807,9 +808,10 @@ class _DuelState extends State<_Duel> {
   }
 }
 
-/// The end of a duel: a trophy (or a broken heart), both players and their hearts left,
-/// then the cards won flipping in one by one, or the bet lost, greyed.
-class _Result extends StatelessWidget {
+/// The end of a duel: a trophy (or a broken heart), both players and their hearts left;
+/// won, the cards as small cards and Reveal, which flips them in one by one on the
+/// series' reveal screen (2026-12-05, user: full screen, on a tap); lost, the bet greyed.
+class _Result extends StatefulWidget {
   const _Result({
     required this.result,
     required this.c,
@@ -822,10 +824,33 @@ class _Result extends StatelessWidget {
   final List<CardData>? won; // null while it is applied
 
   @override
+  State<_Result> createState() => _ResultState();
+}
+
+class _ResultState extends State<_Result> {
+  /// The cards won: as applied here, or (already applied by an earlier look, which
+  /// returns none) the friend's bet, already in the collection.
+  List<CardData> get _cards => switch (widget.won) {
+    final w? when w.isNotEmpty => w,
+    _ => widget.c.theirBet,
+  };
+
+  Future<void> _reveal() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => RewardScreen.all(
+        title: AppLocalizations.of(context)
+            .duelSpoils('@${widget.friend.name}'),
+        cards: _cards,
+      ),
+    ),
+  );
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final _Result(:result, :c, :friend, :won) = widget;
     final (icon, color, title) = switch (result) {
       'me' => (Icons.emoji_events, const Color(0xFFFFB300), l.duelVictory),
       'them' => (Icons.heart_broken, Colors.redAccent, l.duelDefeat),
@@ -848,25 +873,24 @@ class _Result extends StatelessWidget {
             ],
           ),
         );
-    final won = this.won;
     return Column(
       children: [
-        const SizedBox(height: 16),
+        const Spacer(),
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: const Duration(milliseconds: 1100),
           curve: Curves.elasticOut,
           builder: (_, t, child) => Transform.scale(scale: t, child: child),
           child: Container(
-            width: 112,
-            height: 112,
+            width: 128,
+            height: 128,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [color.withValues(alpha: 0.35), Colors.transparent],
               ),
             ),
-            child: Icon(icon, size: 72, color: color),
+            child: Icon(icon, size: 80, color: color),
           ),
         ),
         Text(
@@ -876,7 +900,7 @@ class _Result extends StatelessWidget {
             color: color,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Row(
@@ -891,54 +915,55 @@ class _Result extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Text(switch (result) {
-          'me' => l.duelCardsWon(c.theirBet.length),
+          'me' => l.duelCardsWon(_cards.length),
           'them' => l.duelBetLost('@${friend.name}'),
           _ => l.duelDraw,
         }, style: text.titleMedium),
-        Expanded(
-          child: switch (result) {
-            'me' when won == null => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            'me' => PageView(
-              controller: PageController(viewportFraction: 0.85),
-              children: [
-                for (final card in won!)
-                  if (birdById(card.birdId) case final b?)
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: CardDetail(bird: b, card: card, flipIn: true),
-                    ),
-              ],
-            ),
-            'them' => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Opacity(
-                  opacity: 0.6,
-                  child: ColorFiltered(
-                    colorFilter: const ColorFilter.mode(
-                      Colors.grey,
-                      BlendMode.saturation,
-                    ),
-                    child: OfferRow(cards: c.myBet, empty: ''),
-                  ),
+        const SizedBox(height: 12),
+        // The cards won, or the bet lost (greyed), as small cards.
+        if (result != 'draw')
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Opacity(
+              opacity: result == 'me' ? 1 : 0.6,
+              child: ColorFiltered(
+                colorFilter: result == 'me'
+                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
+                    : const ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                child: OfferRow(
+                  cards: result == 'me' ? _cards : c.myBet,
+                  empty: '',
                 ),
               ),
             ),
-            _ => const SizedBox.shrink(),
-          },
-        ),
+          ),
+        const Spacer(),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-            ),
-            child: Text(l.done),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            children: [
+              if (result == 'me')
+                FilledButton.icon(
+                  icon: const Icon(Icons.style),
+                  label: Text(l.duelReveal(_cards.length)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: won == null ? null : _reveal,
+                ),
+              const SizedBox(height: 8),
+              (result == 'me' ? OutlinedButton.new : FilledButton.new)(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(
+                    const Size.fromHeight(56),
+                  ),
+                ),
+                child: Text(l.done),
+              ),
+            ],
           ),
         ),
       ],

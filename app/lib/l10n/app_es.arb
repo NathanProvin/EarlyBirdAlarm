@@ -394,5 +394,7 @@
   "notesRanking": "Nueva clasificación: ¡mira quién tiene más especies!",
   "notesChallenge": "Reta a un amigo: apuesta tus cartas y enfréntate 1v1.",
   "notesTry": "¡Pruébalo!",
-  "challengeWith": "Retar a…"
+  "challengeWith": "Retar a…",
+  "duelSpoils": "Ganada a {name}",
+  "duelReveal": "{count, plural, =1{Revelar la carta} other{Revelar las {count} cartas}}"
 }

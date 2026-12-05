@@ -599,33 +599,79 @@ class _Orbit extends CustomPainter {
 
 /// The card collected for a series or an achievement, flipping in like a won card.
 /// A card won outside a quiz (a series, an achievement, a code, the welcome card) flips in.
-class RewardScreen extends StatelessWidget {
-  const RewardScreen({super.key, required this.title, required this.card});
+class RewardScreen extends StatefulWidget {
+  RewardScreen({super.key, required this.title, required CardData card})
+    : cards = [card];
+
+  /// Several cards won at once (a duel, 2026-12-05): each flips in after the last is
+  /// closed, "2 / 5" beside the title, Skip to leave the rest (already collected).
+  const RewardScreen.all({super.key, required this.title, required this.cards});
   final String title;
-  final CardData card;
+  final List<CardData> cards;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: Padding(
-      padding: EdgeInsets.fromLTRB(
-        12,
-        0,
-        12,
-        12 + MediaQuery.paddingOf(context).bottom,
+  State<RewardScreen> createState() => _RewardScreenState();
+}
+
+class _RewardScreenState extends State<RewardScreen> {
+  // A card of a bird this phone's catalog doesn't know yet can't be shown (it is kept).
+  late final _cards = [
+    for (final c in widget.cards)
+      if (birdById(c.birdId) != null) c,
+  ];
+  int _i = 0;
+
+  void _next() => _i + 1 < _cards.length
+      ? setState(() => _i++)
+      : Navigator.of(context).pop();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final many = _cards.length > 1;
+    if (_cards.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+      return const Scaffold();
+    }
+    final card = _cards[_i];
+    return Scaffold(
+      appBar: AppBar(
+        actions: [
+          if (many && _i + 1 < _cards.length)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l.skip),
+            ),
+        ],
       ),
-      child: CardDetail(
-        bird: birdById(card.birdId)!,
-        card: card,
-        flipIn: true,
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          12,
+          0,
+          12,
+          12 + MediaQuery.paddingOf(context).bottom,
         ),
-        onClose: () => Navigator.of(context).pop(),
+        child: CardDetail(
+          key: ValueKey(_i), // a new flip for each card
+          bird: birdById(card.birdId)!,
+          card: card,
+          flipIn: true,
+          header: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              many
+                  ? '${widget.title}  ${_i + 1} / ${_cards.length}'
+                  : widget.title,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          onClose: _next,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The progress ring around a badge: an accent arc, or a full foil ring when done.

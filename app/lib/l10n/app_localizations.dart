@@ -2471,6 +2471,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Challenge…'**
   String get challengeWith;
+
+  /// No description provided for @duelSpoils.
+  ///
+  /// In en, this message translates to:
+  /// **'Won from {name}'**
+  String duelSpoils(String name);
+
+  /// No description provided for @duelReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reveal the card} other{Reveal the {count} cards}}'**
+  String duelReveal(int count);
 }
 
 class _AppLocalizationsDelegate

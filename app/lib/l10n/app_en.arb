@@ -457,5 +457,9 @@
   "notesRanking": "Updated ranking page: check who got the most species!",
   "notesChallenge": "Challenge a friend: bet your cards, then 1v1 your friends!",
   "notesTry": "Test it!",
-  "challengeWith": "Challenge…"
+  "challengeWith": "Challenge…",
+  "duelSpoils": "Won from {name}",
+  "@duelSpoils": {"placeholders": {"name": {"type": "String"}}},
+  "duelReveal": "{count, plural, =1{Reveal the card} other{Reveal the {count} cards}}",
+  "@duelReveal": {"placeholders": {"count": {"type": "int"}}}
 }
