@@ -14,6 +14,7 @@ import 'cards.dart';
 import 'firebase_options.dart';
 import 'profile.dart';
 import 'ranking.dart' show saveRank;
+import 'invites.dart';
 import 'remote_trade.dart';
 import 'store.dart';
 
@@ -42,6 +43,8 @@ Future<void> signInQuietly(Store store) async {
       unawaited(friendsJoined(store).catchError((_) => store.friends));
       unawaited(ensureProfile(store));
       unawaited(sweepTrades(store));
+      watchInvites(store);
+      unawaited(noteFriends(store).catchError((Object _) {}));
     }
     store.addListener(() => _backupSoon(store));
     // The binding keeps the listener: written when the app goes to the background.
@@ -266,6 +269,7 @@ Map<String, Object?> mergeBackups(
       'bestAlarmStreak',
       'twitchBonus',
       'crafted',
+      'duelsWon',
       'podium',
       'lured',
       'plusUntil',

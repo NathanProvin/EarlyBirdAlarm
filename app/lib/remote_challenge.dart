@@ -19,7 +19,7 @@ DocumentReference<Map<String, dynamic>> _doc(String id) =>
 
 String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
-Challenge? _read(DocumentSnapshot<Map<String, dynamic>> s, String me) {
+Challenge? readChallenge(DocumentSnapshot<Map<String, dynamic>> s, String me) {
   final d = s.data();
   if (d == null) return null;
   return Challenge(s.id, {
@@ -31,7 +31,7 @@ Challenge? _read(DocumentSnapshot<Map<String, dynamic>> s, String me) {
 /// The challenge with [friend], live (null while there is none).
 Stream<Challenge?> watchChallenge(String friend) {
   final me = _uid!;
-  return _doc(tradeId(me, friend)).snapshots().map((s) => _read(s, me));
+  return _doc(tradeId(me, friend)).snapshots().map((s) => readChallenge(s, me));
 }
 
 /// Sends [friend] a challenge: the rounds are drawn here, from this player's region, and
@@ -92,9 +92,9 @@ Future<void> agree(Challenge c) => _doc(c.id).update({'${_side(c)}Ok': c.hash});
 /// Declined or cancelled before the duel.
 Future<void> cancelChallenge(Challenge c) => _doc(c.id).delete();
 
-/// This player's answer to the round being played.
-Future<void> answer(Challenge c, bool right) => _doc(c.id).update({
-  '${_side(c)}Ans': [...c.myAnswers.take(c.resolved), right],
+/// This player's answer to the round being played: the photo tapped (-1: none in time).
+Future<void> answer(Challenge c, int pick) => _doc(c.id).update({
+  '${_side(c)}Ans': [...c.myRawAnswers.take(c.resolved), pick],
 });
 
 /// Gave up ('quit') or the friend timed out ('claim').
@@ -126,7 +126,12 @@ Future<List<CardData>> settle(Store store, Challenge c) async {
     switch (result) {
       case 'me':
         won = c.theirBet;
-        await store.stake(const [], [if (staked) ...c.myBet, ...won]);
+        await store.stake(
+          const [],
+          [if (staked) ...c.myBet, ...won],
+          const [],
+          true,
+        );
       case 'draw':
         if (staked) await store.stake(const [], c.myBet);
       default: // lost: the bet goes, if this phone never held it out
@@ -143,31 +148,36 @@ Future<List<CardData>> settle(Store store, Challenge c) async {
   return won;
 }
 
-/// At launch and back from a challenge: holds bets out, applies results, cancels expired
-/// or forged challenges. True when one waits for this player (the profile icon's dot).
-Future<bool> sweepChallenges(Store store) async {
+/// This player's challenges.
+Future<List<Challenge>> myChallenges() async {
   final me = _uid;
-  if (me == null) return false;
+  if (me == null) return const [];
   final col = FirebaseFirestore.instance.collection('challenges');
   final both = await Future.wait([
     col.where('a', isEqualTo: me).get(),
     col.where('b', isEqualTo: me).get(),
   ]);
+  return [
+    for (final q in both)
+      for (final s in q.docs) ?readChallenge(s, me),
+  ];
+}
+
+/// At launch and back from a challenge: holds bets out, applies results, cancels expired
+/// or forged challenges. True when one waits for this player (the profile icon's dot).
+Future<bool> sweepChallenges(Store store) async {
   var waiting = false;
-  for (final q in both) {
-    for (final s in q.docs) {
-      final c = _read(s, me)!;
-      if (c.result != null) {
-        await escrow(store, c);
-        await settle(store, c);
-      } else if (c.started) {
-        await escrow(store, c);
-        waiting = true; // a duel on: back to it
-      } else if (c.expired(DateTime.now()) || c.forged) {
-        await cancelChallenge(c);
-      } else if (c.needsMe) {
-        waiting = true;
-      }
+  for (final c in await myChallenges()) {
+    if (c.result != null) {
+      await escrow(store, c);
+      await settle(store, c);
+    } else if (c.started) {
+      await escrow(store, c);
+      waiting = true; // a duel on: back to it
+    } else if (c.expired(DateTime.now()) || c.forged) {
+      await cancelChallenge(c);
+    } else if (c.needsMe) {
+      waiting = true;
     }
   }
   return waiting;

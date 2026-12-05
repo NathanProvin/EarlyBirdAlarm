@@ -177,8 +177,11 @@ service cloud.firestore {
     match /ranks/{month}/players/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'points', 'avatar'])
+        && request.resource.data.keys().hasOnly(['name', 'points', 'species', 'avatar'])
         && (!('avatar' in request.resource.data) || request.resource.data.avatar is map)
+        && (!('species' in request.resource.data)
+            || (request.resource.data.species is int && request.resource.data.species >= 0
+              && request.resource.data.species <= 10000))
         && request.resource.data.points is int
         && request.resource.data.points > 0
         && ((month == string(request.time.year() * 100 + request.time.month())

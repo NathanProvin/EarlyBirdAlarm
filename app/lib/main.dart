@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:alarm/alarm.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -9,11 +10,14 @@ import 'package:permission_handler/permission_handler.dart';
 import 'account.dart';
 import 'birds.dart';
 import 'content.dart';
+import 'firebase_options.dart';
 import 'frame_log.dart';
+import 'invites.dart';
 import 'l10n/app_localizations.dart';
 import 'purchases.dart';
 import 'reminders.dart';
 import 'store.dart';
+import 'ui/account.dart';
 import 'ui/collection.dart';
 import 'ui/edit.dart';
 import 'ui/header.dart';
@@ -40,7 +44,13 @@ Future<void> main() async {
   unawaited(initPurchases());
   unawaited(signInQuietly(store));
   // Leaving the app (or turning Reminders off and leaving) sets the reminders afresh.
-  AppLifecycleListener(onHide: () => unawaited(scheduleReminders(store)));
+  // Leaving the app also starts the background checks for trades and challenges.
+  AppLifecycleListener(
+    onHide: () {
+      unawaited(scheduleReminders(store));
+      unawaited(armInviteChecks(store));
+    },
+  );
   runApp(
     ListenableBuilder(
       listenable: store,
@@ -57,6 +67,71 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+/// The background check for trades and challenges received: Invites.kt starts a
+/// headless engine on this, then posts the notifications it returns.
+@pragma('vm:entry-point')
+Future<void> inviteCheck() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('early_bird/invites_bg');
+  var notes = '[]';
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    notes = await inviteNotesJson();
+  } catch (e) {
+    debugPrint('invites: $e'); // offline, signed out: the next check
+  }
+  await channel.invokeMethod<void>('done', notes);
+}
+
+/// This update's notes, shown once after it (2026-12-05, user: small and sober). A new
+/// id shows the next notes.
+const releaseNotes = '1.5.0';
+
+class _ReleaseNotes extends StatelessWidget {
+  const _ReleaseNotes();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return AlertDialog(
+      title: Text(l.whatsNew),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final note in [l.notesCraft, l.notesRanking, l.notesChallenge])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('•  ', style: text.bodyMedium),
+                  Expanded(child: Text(note, style: text.bodyMedium)),
+                ],
+              ),
+            ),
+        ],
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        // To the profile: the new ranking and the friends to challenge.
+        FilledButton(
+          onPressed: () {
+            final navigator = Navigator.of(context)..pop();
+            navigator.push(
+              MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+            );
+          },
+          child: Text(l.notesTry),
+        ),
+      ],
+    );
+  }
 }
 
 class HomeScreen extends StatefulWidget {
@@ -259,12 +334,21 @@ class _HomeScreenState extends State<HomeScreen> {
     // First launch: the introduction (it includes choosing the region), then the
     // notification permission, then the region if it was skipped.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // New players don't get the release notes: everything is new to them.
+      if (!store.onboarded) store.notesSeen = releaseNotes;
       if (!store.onboarded) {
         await Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
         );
       }
       await Permission.notification.request();
+      if (store.notesSeen != releaseNotes && mounted) {
+        store.notesSeen = releaseNotes;
+        await showDialog<void>(
+          context: context,
+          builder: (_) => const _ReleaseNotes(),
+        );
+      }
       if (store.region == null && mounted) {
         await Navigator.of(
           context,

@@ -82,6 +82,7 @@ bool validBet(
 /// uids, `by` the challenger, `level` (a Difficulty index), `tier`, `rounds`, then per
 /// side x: `xCards` the bet, `xOk` the hash agreed, `xAns` the answers, `xEnd` 'quit' (gave
 /// up) or 'claim' (the friend timed out), `xDone` the result applied on that phone.
+/// `xAns` holds the photo tapped in each round (see [Challenge.myPicks]).
 class Challenge {
   Challenge(this.id, Map<String, dynamic> d, String me)
     : _me = d['a'] == me ? 'a' : 'b',
@@ -115,8 +116,20 @@ class Challenge {
           ? checkCard(j)
           : CardData.fromJson((j as Map).cast<String, dynamic>())),
   ];
+  // Each answer is the photo tapped (0-3, -1: none in time); the first duels wrote
+  // right / wrong (true / false).
+  List<Object?> _raw(String side) => _d['${side}Ans'] as List? ?? const [];
   List<bool> _ans(String side) => [
-    for (final v in _d['${side}Ans'] as List? ?? const []) v == true,
+    for (final (i, v) in _raw(side).indexed)
+      v is int
+          ? v >= 0 &&
+                i < rounds.length &&
+                v < rounds[i].choices.length &&
+                rounds[i].choices[v] == rounds[i].bird
+          : v == true,
+  ];
+  List<int?> _picks(String side) => [
+    for (final v in _raw(side)) v is int ? v : null,
   ];
 
   /// This player's bet, as they wrote it; the friend's, each card checked.
@@ -139,11 +152,19 @@ class Challenge {
 
   List<bool> get myAnswers => _ans(_me);
   List<bool> get theirAnswers => _ans(_them);
+
+  /// The photo each side tapped in each round (-1: none in time; null: not known).
+  List<int?> get myPicks => _picks(_me);
+  List<int?> get theirPicks => _picks(_them);
+  List<Object?> get myRawAnswers => _raw(_me);
   bool get myDone => _d['${_me}Done'] == true;
   bool get theirDone => _d['${_them}Done'] == true;
 
   /// The rounds both answered: the one being played is the next.
   int get resolved => min(myAnswers.length, theirAnswers.length);
+
+  /// One side gave up or claimed the win.
+  bool get gaveUp => _d['aEnd'] != null || _d['bEnd'] != null;
 
   /// 'me', 'them', 'draw', or null while it's on. Giving up or timing out comes first.
   String? get result {

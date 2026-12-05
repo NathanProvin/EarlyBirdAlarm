@@ -238,6 +238,9 @@ class Store extends ChangeNotifier {
   /// Cards forged (the Crafter achievement); boosters from the forge don't count.
   int get crafted => _prefs.getInt('crafted') ?? 0;
 
+  /// Duels won against friends (the 1v1 achievement).
+  int get duelsWon => _prefs.getInt('duelsWon') ?? 0;
+
   /// Lures used, ever (the Bird Caller achievement).
   int get lured => _prefs.getInt('lured') ?? 0;
 
@@ -256,7 +259,8 @@ class Store extends ChangeNotifier {
   List<SeriesState> get seriesNow => seriesStates(birds, achievementCards, (
     bestStreak: bestStreak,
     bestAlarmStreak: bestAlarmStreak,
-    given: given.length,
+    given: given.where((c) => !c.lost).length,
+    duelsWon: duelsWon,
     friends: friends,
     crafted: crafted,
     podium: podium,
@@ -440,12 +444,28 @@ class Store extends ChangeNotifier {
       _prefs.setInt('difficulty', d.index).then((_) => notifyListeners());
 
   /// The introduction was seen (or skipped): it shows once, on first launch.
+  /// The release notes last shown (main.dart's releaseNotes).
+  String? get notesSeen => _prefs.getString('notesSeen');
+  set notesSeen(String? id) => _prefs.setString('notesSeen', id ?? '');
+
   bool get onboarded => _prefs.getBool('onboarded') ?? false;
   set onboarded(bool on) =>
       _prefs.setBool('onboarded', on).then((_) => notifyListeners());
 
   /// Closing a card reveal asks Google's in-app review once, from 15 cards, and the
   /// reveal shows a support line once, from 30 cards (decided 2026-11-10).
+  /// Has at least one friend (profile.dart): trades and challenges are checked in the
+  /// background only then.
+  bool get hasFriends => _prefs.getBool('hasFriends') ?? false;
+  set hasFriends(bool on) => _prefs.setBool('hasFriends', on);
+
+  /// Trade proposals and challenges already announced in a popup (invites.dart).
+  Set<String> get invitesShown => {...?_prefs.getStringList('invitesShown')};
+  set invitesShown(Set<String> keys) => _prefs.setStringList(
+    'invitesShown',
+    keys.toList().reversed.take(50).toList().reversed.toList(),
+  );
+
   bool get reviewAsked => _prefs.getBool('reviewAsked') ?? false;
   set reviewAsked(bool on) => _prefs.setBool('reviewAsked', on);
   bool get supportNudged => _prefs.getBool('supportNudged') ?? false;
@@ -963,18 +983,21 @@ class Store extends ChangeNotifier {
   }
 
   /// A challenge's bet (remote_challenge.dart): [out] leaves for the escrow, [back] joins
-  /// (a bet returned, cards won), [lost] goes to [given] so series progress stays.
+  /// (a bet returned, cards won), [lost] goes to [given] so series progress stays (marked
+  /// lost: not a trade). [victory]: the duel was won, one more for the 1v1 achievement.
   Future<void> stake(
     List<CardData> out,
     List<CardData> back, [
     List<CardData> lost = const [],
+    bool victory = false,
   ]) async {
     final gone = {for (final c in out) c.key};
+    if (victory) await _prefs.setInt('duelsWon', duelsWon + 1);
     await _saveCards([
       for (final c in cards)
         if (!gone.contains(c.key)) c,
       ...back,
-    ], lost.isEmpty ? null : [...given, ...lost]);
+    ], lost.isEmpty ? null : [...given, for (final c in lost) c.asLost]);
     final won = {for (final c in back) c.birdId};
     await _prefs.setStringList('heard', [
       for (final id in heard)
@@ -1037,6 +1060,7 @@ class Store extends ChangeNotifier {
     'bestAlarmStreak': bestAlarmStreak,
     'twitchBonus': twitchBonus,
     'crafted': crafted,
+    'duelsWon': duelsWon,
     'podium': podium,
     'lured': lured,
     'plusUntil': _prefs.getInt('plusUntil') ?? 0,
@@ -1058,6 +1082,7 @@ class Store extends ChangeNotifier {
       'bestAlarmStreak',
       'twitchBonus',
       'crafted',
+      'duelsWon',
       'podium',
       'lured',
       'plusUntil',

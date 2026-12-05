@@ -40,6 +40,7 @@ String seriesName(AppLocalizations l, SeriesState s) =>
       globetrotter => l.globetrotter,
       fullHouse => l.fullHouse,
       trader => l.trader,
+      duelist => l.duelist,
       birdCaller => l.birdCaller,
       _ => l.influencer,
     }} ${const ['I', 'II', 'III', 'IV', 'V'][min(s.tier, 4)]}';
@@ -74,6 +75,7 @@ String? seriesGoal(AppLocalizations l, SeriesState s) {
     globetrotter => l.goalGlobetrotter(n),
     fullHouse => l.goalFullHouse(n),
     trader => l.goalTrader(n),
+    duelist => l.goalDuelist(n),
     birdCaller => l.goalBirdCaller(n),
     _ => l.goalInfluencer(n),
   };
@@ -420,6 +422,7 @@ class _Badge extends StatelessWidget {
       globetrotter => Icons.public,
       fullHouse => Icons.emoji_events,
       trader => Icons.swap_horiz,
+      duelist => Icons.sports_esports,
       influencer => Icons.group_add,
       birdCaller => Icons.campaign, // the Lure button's
       _ => Icons.flutter_dash, // a series whose birds have no photo

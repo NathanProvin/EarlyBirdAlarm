@@ -15,6 +15,7 @@ class CardData {
     this.recording,
     this.traded,
     this.photo,
+    this.lost = false,
   });
 
   CardData.fromJson(Map<String, dynamic> j)
@@ -32,6 +33,7 @@ class CardData {
         recording: j['recording'] as String?,
         traded: DateTime.tryParse(j['traded'] as String? ?? ''),
         photo: j['photo'] as String?,
+        lost: j['lost'] == true,
       );
 
   final String birdId;
@@ -49,6 +51,8 @@ class CardData {
   final DateTime? traded; // when it changed hands in a face-to-face trade
   // Its variant or Shiny photo, so its picture never changes (null: the catalog photo).
   final String? photo;
+  // Lost in a duel (kept with the cards given away, but not a trade: Trader skips it).
+  final bool lost;
 
   /// Identifies one card among all copies: its bird and the moment it was won.
   String get key => '$birdId@${earned.toIso8601String()}';
@@ -67,6 +71,21 @@ class CardData {
     photo: photo,
   );
 
+  /// The same card, lost in a duel.
+  CardData get asLost => CardData(
+    birdId: birdId,
+    stats: stats,
+    quality: quality,
+    earned: earned,
+    rarity: rarity,
+    region: region,
+    level: level,
+    recording: recording,
+    traded: traded,
+    photo: photo,
+    lost: true,
+  );
+
   Map<String, dynamic> toJson() => {
     'bird': birdId,
     'stats': stats,
@@ -78,6 +97,7 @@ class CardData {
     'recording': ?recording,
     'traded': ?traded?.toIso8601String(),
     'photo': ?photo,
+    if (lost) 'lost': true,
   };
 }
 

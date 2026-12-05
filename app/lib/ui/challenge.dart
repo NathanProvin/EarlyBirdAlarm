@@ -7,6 +7,7 @@ import 'package:just_audio/just_audio.dart';
 import '../birds.dart';
 import '../cards.dart';
 import '../challenge.dart';
+import '../invites.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../profile.dart';
@@ -38,11 +39,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   bool _seen = false; // the challenge existed (so its end means cancelled)
   bool _escrowed = false;
   String? _result; // the duel ended: 'me', 'them' or 'draw'
+  Challenge? _last; // the duel as it ended (the document may be gone since)
   List<CardData>? _won; // the result applied here
 
   @override
   void initState() {
     super.initState();
+    openFriend = widget.friend.uid;
     myTrades().then((all) {
       if (mounted) setState(() => _locked = lockedCards(all));
     }, onError: (Object _) {});
@@ -50,6 +53,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
 
   @override
   void dispose() {
+    if (openFriend == widget.friend.uid) openFriend = null;
     unawaited(sweepTrades(store)); // the profile dot, up to date
     super.dispose();
   }
@@ -79,9 +83,28 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   /// The duel ended: the result is applied once, and stays on screen after the
   /// challenge is deleted.
   void _end(Challenge c) {
-    if (_result != null) return;
-    _result = c.result;
-    unawaited(HapticFeedback.mediumImpact());
+    if (_last != null) return;
+    _last = c;
+    final result = c.result;
+    void show() {
+      if (!mounted) return;
+      setState(() => _result = result);
+      if (result == 'me') {
+        unawaited(HapticFeedback.heavyImpact());
+        Future<void>.delayed(const Duration(milliseconds: 180), () {
+          unawaited(HapticFeedback.heavyImpact());
+        });
+      } else {
+        unawaited(HapticFeedback.mediumImpact());
+      }
+    }
+
+    // The last answers shown first (and the heart breaking), then the result.
+    if (_escrowed && !c.gaveUp) {
+      Future<void>.delayed(_reveal, show);
+    } else {
+      Future(show);
+    }
     Future(() async {
       await escrow(store, c);
       final won = await settle(store, c);
@@ -112,10 +135,18 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         ),
         body: SafeArea(
           child: _result != null
-              ? _done(l)
+              ? _Result(
+                  result: _result!,
+                  c: _last!,
+                  friend: widget.friend,
+                  won: _won,
+                )
               : StreamBuilder<Challenge?>(
                   stream: _challenge,
                   builder: (context, snap) {
+                    if (_last case final last?) {
+                      return _Duel(last, friend: widget.friend);
+                    }
                     if (snap.hasError) {
                       return _message(
                         _seen ? l.challengeCancelled : l.accountError,
@@ -135,14 +166,16 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                     }
                     if (c.result != null) {
                       _end(c);
-                      return const Center(child: CircularProgressIndicator());
+                      return _escrowed
+                          ? _Duel(c, friend: widget.friend)
+                          : const Center(child: CircularProgressIndicator());
                     }
                     if (c.started) {
                       if (!_escrowed) {
                         _escrowed = true;
                         unawaited(escrow(store, c));
                       }
-                      return _Duel(c, name: widget.friend.name);
+                      return _Duel(c, friend: widget.friend);
                     }
                     return _bets(l, c);
                   },
@@ -272,88 +305,139 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       ),
     );
   }
+}
 
-  /// The result; the cards won flip in one by one.
-  Widget _done(AppLocalizations l) {
-    final text = Theme.of(context).textTheme;
-    final won = _won;
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        Text(switch (_result) {
-          'me' => l.duelWon,
-          'them' => l.duelLost,
-          _ => l.duelDraw,
-        }, style: text.headlineSmall),
-        Expanded(
-          child: won == null
-              ? const Center(child: CircularProgressIndicator())
-              : PageView(
-                  children: [
-                    for (final c in won)
-                      if (birdById(c.birdId) case final b?)
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: CardDetail(bird: b, card: c, flipIn: true),
+/// Lives left as three small hearts; a heart lost pops, then breaks in two and falls.
+class Hearts extends StatefulWidget {
+  const Hearts(this.lives, {this.size = 18, super.key});
+  final int lives;
+  final double size;
+
+  @override
+  State<Hearts> createState() => _HeartsState();
+}
+
+class _HeartsState extends State<Hearts> with SingleTickerProviderStateMixin {
+  late final _break = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  int? _breaking; // the heart breaking
+
+  @override
+  void didUpdateWidget(Hearts old) {
+    super.didUpdateWidget(old);
+    if (widget.lives < old.lives) {
+      _breaking = widget.lives;
+      _break.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _break.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    Widget heart(bool full) => Icon(
+      full ? Icons.favorite : Icons.favorite_border,
+      size: size,
+      color: Colors.redAccent,
+    );
+    return Semantics(
+      label: '${widget.lives}/$duelLives',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < duelLives; i++)
+            if (i != _breaking)
+              heart(i < widget.lives)
+            else
+              AnimatedBuilder(
+                animation: _break,
+                builder: (context, _) {
+                  final t = _break.value;
+                  if (t == 0 || t == 1) return heart(i < widget.lives);
+                  // 0-0.3: the full heart swells; then its halves split apart and fall.
+                  final pop = Curves.easeOut.transform((t / 0.3).clamp(0, 1));
+                  final fall = Curves.easeIn.transform(
+                    ((t - 0.3) / 0.7).clamp(0, 1),
+                  );
+                  Widget half(bool left) => ClipRect(
+                    child: Align(
+                      alignment: left
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight,
+                      widthFactor: 0.5,
+                      child: heart(true),
+                    ),
+                  );
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      heart(false),
+                      Transform.scale(
+                        scale: 1 + 0.9 * pop - 0.4 * fall,
+                        child: Opacity(
+                          opacity: 1 - fall,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final left in [true, false])
+                                Transform.translate(
+                                  offset: Offset(
+                                    (left ? -1 : 1) * size * 0.5 * fall,
+                                    size * 1.2 * fall,
+                                  ),
+                                  child: Transform.rotate(
+                                    angle: (left ? -1 : 1) * 0.7 * fall,
+                                    alignment: left
+                                        ? Alignment.bottomRight
+                                        : Alignment.bottomLeft,
+                                    child: half(left),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                  ],
-                ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-            ),
-            child: Text(l.done),
-          ),
-        ),
-      ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+        ],
+      ),
     );
   }
 }
 
-/// Lives left as three small hearts.
-class Hearts extends StatelessWidget {
-  const Hearts(this.lives, {super.key});
-  final int lives;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: '$lives/$duelLives',
-    excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < duelLives; i++)
-          Icon(
-            i < lives ? Icons.favorite : Icons.favorite_border,
-            size: 18,
-            color: Colors.redAccent,
-          ),
-      ],
-    ),
-  );
-}
-
 /// The duel: the quiz's 4 photos, both players' hearts, the 3-2-1 once the friend
-/// answered, a wait (then a win by timeout) once this player did.
+/// answered, a wait (then a win by timeout) once this player did; once both answered,
+/// both picks and the right bird, and a heart breaks for each wrong answer.
 class _Duel extends StatefulWidget {
-  const _Duel(this.c, {required this.name});
+  const _Duel(this.c, {required this.friend});
   final Challenge c;
-  final String name;
+  final PlayerProfile friend;
 
   @override
   State<_Duel> createState() => _DuelState();
 }
 
+/// Both picks and the right answer stay this long, then the next song.
+const _reveal = Duration(milliseconds: 2600);
+
 class _DuelState extends State<_Duel> {
   final _player = AudioPlayer();
   int _round = -1; // the round on screen
-  bool _advancing = false; // showing the last answer before the next round
-  Bird? _tapped;
+  bool _advancing = false; // showing both answers before the next round
+  int? _tapped; // the photo this player tapped this round
   bool _answered = false; // this round, by a tap or the countdown
+  bool _hurt = false; // the red flash of a life lost
   Timer? _tick, _timeout;
   int _count = 0; // the 3-2-1 on screen; 0: none
 
@@ -387,13 +471,14 @@ class _DuelState extends State<_Duel> {
     final bird = birdById(_r.bird);
     // A bird this phone's catalog doesn't know yet: the round counts as right.
     if (bird == null) {
-      if (!_answered) _send(true);
+      if (!_answered) _send(_r.choices.indexOf(_r.bird));
     } else {
       unawaited(playRecording(_player, _r.rec));
     }
   }
 
-  /// Follows the challenge: next round once both answered, the countdown, the timeout.
+  /// Follows the challenge: both answers shown once both are in, then the next round;
+  /// the countdown, the timeout.
   void _sync() {
     final c = widget.c;
     final r = c.resolved;
@@ -401,9 +486,10 @@ class _DuelState extends State<_Duel> {
     if (_round == -1) {
       _start(r);
     } else if (r > _round && !_advancing) {
-      // Both answered: the answer stays 1.5 s, then the next song.
       _advancing = true;
-      Future<void>.delayed(const Duration(milliseconds: 1500), () {
+      unawaited(_player.stop());
+      _feel(c.myAnswers[_round]);
+      Future<void>.delayed(_reveal, () {
         if (!mounted) return;
         setState(() {
           _advancing = false;
@@ -411,9 +497,11 @@ class _DuelState extends State<_Duel> {
         });
         _sync();
       });
+    }
+    if (_advancing) {
+      _stopTimers();
       return;
     }
-    if (_advancing) return;
     final mine = c.myAnswers.length > r, theirs = c.theirAnswers.length > r;
     if (theirs && !mine && !_answered && _tick == null) {
       _count = duelCountdown.inSeconds;
@@ -422,7 +510,7 @@ class _DuelState extends State<_Duel> {
         setState(() => _count--);
         if (_count <= 0) {
           t.cancel();
-          if (!_answered) _send(false); // too late: a life
+          if (!_answered) _send(-1); // too late: a life
         }
       });
     }
@@ -439,20 +527,41 @@ class _DuelState extends State<_Duel> {
     }
   }
 
-  void _send(bool right) {
+  void _stopTimers() {
+    _tick?.cancel();
+    _timeout?.cancel();
+    _tick = _timeout = null;
+    _count = 0;
+  }
+
+  /// The answers revealed: a life lost thumps twice and flashes red; right, a light tap.
+  void _feel(bool right) {
+    if (right) {
+      unawaited(HapticFeedback.lightImpact());
+      return;
+    }
+    unawaited(HapticFeedback.heavyImpact());
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
+      unawaited(HapticFeedback.heavyImpact());
+    });
+    _hurt = true;
+    Future<void>.delayed(const Duration(milliseconds: 80), () {
+      if (mounted) setState(() => _hurt = false);
+    });
+  }
+
+  void _send(int pick) {
     _answered = true;
-    unawaited(_player.stop());
-    answer(widget.c, right).catchError((Object e) {
+    answer(widget.c, pick).catchError((Object e) {
       debugPrint('challenge: $e');
     });
   }
 
-  void _guess(Bird b) {
+  void _guess(int i) {
     if (_answered || _advancing) return;
-    final right = b.id == _r.bird;
-    right ? HapticFeedback.mediumImpact() : HapticFeedback.vibrate();
-    setState(() => _tapped = b);
-    _send(right);
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _tapped = i);
+    _send(i);
   }
 
   Future<void> _giveUp() async {
@@ -477,113 +586,362 @@ class _DuelState extends State<_Duel> {
     if (sure == true) await end(widget.c, 'quit');
   }
 
-  QuizMark _markOf(Bird b) => switch (_tapped) {
-    null => QuizMark.none,
-    _ when b.id == _r.bird => QuizMark.correct,
-    final t when b == t => QuizMark.wrong,
-    _ => QuizMark.faded,
-  };
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final c = widget.c;
     final r = c.resolved;
     // Lives after the rounds both answered: neither sees the other's answer early.
     final mine = c.myAnswers.take(r).toList();
     final theirs = c.theirAnswers.take(r).toList();
-    final choices = [for (final id in _r.choices) ?birdById(id)];
-    final waiting = _answered && c.theirAnswers.length <= r && !_advancing;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Hearts(livesLeft(mine)),
-              Expanded(
-                child: Text(
-                  suddenDeath(mine, theirs)
-                      ? l.duelSuddenDeath
-                      : l.duelRound(_round + 1, duelRounds),
-                  textAlign: TextAlign.center,
-                  style: text.titleSmall,
-                ),
-              ),
-              Hearts(livesLeft(theirs)),
-            ],
+    final reveal = r > _round; // both answered the round on screen
+    int? pick(List<int?> picks) => picks.length > _round ? picks[_round] : null;
+    final myPick = reveal ? pick(c.myPicks) : _tapped;
+    final theirPick = reveal ? pick(c.theirPicks) : null;
+    final right = _r.choices.indexOf(_r.bird);
+    QuizMark markOf(int i) {
+      if (!reveal) return i == _tapped ? QuizMark.picked : QuizMark.none;
+      if (i == right) return QuizMark.correct;
+      if (i == myPick || i == theirPick) return QuizMark.wrong;
+      return QuizMark.faded;
+    }
+
+    final waiting = _answered && !reveal;
+    final late = [
+      if (reveal && myPick == -1) '${l.duelYou} : ${l.duelTooLate}',
+      if (reveal && theirPick == -1)
+        '@${widget.friend.name} : ${l.duelTooLate}',
+    ];
+    Widget badge(String label, Color color) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.elasticOut,
+      builder: (_, t, child) => Transform.scale(scale: t, child: child),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38)],
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: text.labelLarge?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
           ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Stack(
+        ),
+      ),
+    );
+    Widget tile(int i) {
+      final b = birdById(_r.choices[i]);
+      if (b == null) return const SizedBox.shrink();
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          QuizChoice(
+            bird: b,
+            name: b.nameIn(l.localeName),
+            mark: markOf(i),
+            onTap: () => _guess(i),
+          ),
+          Positioned(
+            top: 8,
+            left: 8,
+            right: 8,
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
               children: [
-                Column(
-                  children: [
-                    for (final row in [choices.take(2), choices.skip(2)])
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (final b in row)
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(6),
-                                  child: QuizChoice(
-                                    bird: b,
-                                    name: b.nameIn(l.localeName),
-                                    mark: _markOf(b),
-                                    onTap: () => _guess(b),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                // The friend answered: 3, 2, 1.
-                if (_count > 0)
-                  IgnorePointer(
-                    child: Center(
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Theme.of(context).colorScheme.surface
-                              .withValues(alpha: 0.85),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 3,
-                          ),
-                        ),
-                        child: Text(
-                          '$_count',
-                          style: text.displayMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                if (myPick == i) badge(l.duelYou, scheme.primary),
+                if (theirPick == i)
+                  badge('@${widget.friend.name}', Colors.deepOrange),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Avatar(store.avatar, size: 32),
+                  const SizedBox(width: 6),
+                  Hearts(livesLeft(mine), size: 22),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: Text(
+                        suddenDeath(mine, theirs)
+                            ? l.duelSuddenDeath
+                            : l.duelRound(_round + 1, duelRounds),
+                        key: ValueKey(_round),
+                        textAlign: TextAlign.center,
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: suddenDeath(mine, theirs)
+                              ? Colors.redAccent
+                              : null,
                         ),
                       ),
                     ),
                   ),
-              ],
+                  Hearts(livesLeft(theirs), size: 22),
+                  const SizedBox(width: 6),
+                  Avatar(widget.friend.avatar, size: 32),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        for (final row in [
+                          [0, 1],
+                          [2, 3],
+                        ])
+                          Expanded(
+                            child: Row(
+                              children: [
+                                for (final i in row)
+                                  if (i < _r.choices.length)
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(6),
+                                        child: tile(i),
+                                      ),
+                                    ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    // The friend answered: 3, 2, 1.
+                    if (_count > 0)
+                      IgnorePointer(
+                        child: Center(
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey(_count),
+                            tween: Tween(begin: 1.6, end: 1),
+                            duration: const Duration(milliseconds: 400),
+                            curve: Curves.easeOutBack,
+                            builder: (_, s, child) =>
+                                Transform.scale(scale: s, child: child),
+                            child: Container(
+                              width: 120,
+                              height: 120,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: scheme.surface.withValues(alpha: 0.85),
+                                border: Border.all(
+                                  color: scheme.primary,
+                                  width: 3,
+                                ),
+                              ),
+                              child: Text(
+                                '$_count',
+                                style: text.displayMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 24,
+                child: Text(
+                  late.isNotEmpty
+                      ? late.join('  ·  ')
+                      : waiting
+                      ? l.duelWaiting('@${widget.friend.name}')
+                      : '',
+                  style: text.bodySmall,
+                ),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: _giveUp,
+                child: Text(l.duelGiveUp),
+              ),
+            ],
+          ),
+        ),
+        // A life lost: the edges flash red.
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _hurt ? 1 : 0,
+            duration: Duration(milliseconds: _hurt ? 80 : 700),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  radius: 1.1,
+                  colors: [
+                    Colors.transparent,
+                    Colors.red.withValues(alpha: 0.45),
+                  ],
+                  stops: const [0.55, 1],
+                ),
+              ),
             ),
           ),
-          SizedBox(
-            height: 24,
-            child: waiting
-                ? Text(l.duelWaiting('@${widget.name}'), style: text.bodySmall)
-                : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// The end of a duel: a trophy (or a broken heart), both players and their hearts left,
+/// then the cards won flipping in one by one, or the bet lost, greyed.
+class _Result extends StatelessWidget {
+  const _Result({
+    required this.result,
+    required this.c,
+    required this.friend,
+    required this.won,
+  });
+  final String result; // 'me', 'them', 'draw'
+  final Challenge c;
+  final PlayerProfile friend;
+  final List<CardData>? won; // null while it is applied
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final (icon, color, title) = switch (result) {
+      'me' => (Icons.emoji_events, const Color(0xFFFFB300), l.duelVictory),
+      'them' => (Icons.heart_broken, Colors.redAccent, l.duelDefeat),
+      _ => (Icons.handshake, scheme.primary, l.duelTie),
+    };
+    Widget player(Map<String, dynamic>? avatar, String name, int lives) =>
+        Expanded(
+          child: Column(
+            children: [
+              Avatar(avatar, size: 56),
+              const SizedBox(height: 6),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Hearts(lives, size: 20),
+            ],
           ),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: _giveUp,
-            child: Text(l.duelGiveUp),
+        );
+    final won = this.won;
+    return Column(
+      children: [
+        const SizedBox(height: 16),
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 1100),
+          curve: Curves.elasticOut,
+          builder: (_, t, child) => Transform.scale(scale: t, child: child),
+          child: Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [color.withValues(alpha: 0.35), Colors.transparent],
+              ),
+            ),
+            child: Icon(icon, size: 72, color: color),
           ),
-        ],
-      ),
+        ),
+        Text(
+          title,
+          style: text.displaySmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              player(store.avatar, l.duelYou, livesLeft(c.myAnswers)),
+              Text('vs', style: text.titleMedium),
+              player(
+                friend.avatar,
+                '@${friend.name}',
+                livesLeft(c.theirAnswers),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(switch (result) {
+          'me' => l.duelCardsWon(c.theirBet.length),
+          'them' => l.duelBetLost('@${friend.name}'),
+          _ => l.duelDraw,
+        }, style: text.titleMedium),
+        Expanded(
+          child: switch (result) {
+            'me' when won == null => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            'me' => PageView(
+              controller: PageController(viewportFraction: 0.85),
+              children: [
+                for (final card in won!)
+                  if (birdById(card.birdId) case final b?)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: CardDetail(bird: b, card: card, flipIn: true),
+                    ),
+              ],
+            ),
+            'them' => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Opacity(
+                  opacity: 0.6,
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.mode(
+                      Colors.grey,
+                      BlendMode.saturation,
+                    ),
+                    child: OfferRow(cards: c.myBet, empty: ''),
+                  ),
+                ),
+              ),
+            ),
+            _ => const SizedBox.shrink(),
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+            ),
+            child: Text(l.done),
+          ),
+        ),
+      ],
     );
   }
 }

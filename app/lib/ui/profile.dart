@@ -886,24 +886,17 @@ class _FriendsState extends State<Friends> {
                 ]) ...[
                   if (icon == Icons.share_outlined) const SizedBox(width: 8),
                   Expanded(
-                    child: FilledButton.tonalIcon(
-                      // The theme's buttons are full width: not side by side.
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      icon: Icon(icon),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label),
-                      ),
+                    child: FriendButton(
+                      icon: icon,
+                      label: label,
+                      color: scheme.primary,
                       onPressed: onTap,
                     ),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             if (data == null)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -911,76 +904,160 @@ class _FriendsState extends State<Friends> {
                     ? Text(l.accountError, textAlign: TextAlign.center)
                     : const Center(child: CircularProgressIndicator()),
               )
-            else ...[
-              for (final p in data.requests)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Avatar(p.avatar),
-                  title: Text('@${p.name}'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: l.decline,
-                        icon: const Icon(Icons.close),
-                        onPressed: () => _run(() => decline(p.uid)),
-                      ),
-                      IconButton.filled(
-                        tooltip: l.accept,
-                        icon: const Icon(Icons.check),
-                        onPressed: () => _run(() => accept(p.uid)),
-                      ),
-                    ],
-                  ),
+            else
+              // The friends in a light frame: easy to spot on the page.
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
                 ),
-              for (final p in data.friends.take(3))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Avatar(p.avatar),
-                  title: Text('@${p.name}'),
-                  trailing: Icon(Icons.chevron_right, color: scheme.primary),
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => FriendScreen(p)),
-                    );
-                    if (mounted) _reload();
-                  },
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: scheme.primary, width: 1.5),
+                  color: scheme.surfaceContainerLow,
                 ),
-              if (data.friends.length > 3)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const SizedBox(
-                    width: 40,
-                    child: Icon(Icons.group_outlined),
-                  ),
-                  title: Text(l.seeAllFriends(data.friends.length)),
-                  trailing: Icon(Icons.chevron_right, color: scheme.primary),
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => _AllFriends(data.friends),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final p in data.requests)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Avatar(p.avatar),
+                        title: Text('@${p.name}'),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: l.decline,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => _run(() => decline(p.uid)),
+                            ),
+                            IconButton.filled(
+                              tooltip: l.accept,
+                              icon: const Icon(Icons.check),
+                              onPressed: () => _run(() => accept(p.uid)),
+                            ),
+                          ],
+                        ),
                       ),
-                    );
-                    if (mounted) _reload();
-                  },
+                    for (final p in data.friends.take(3))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Avatar(p.avatar),
+                        title: Text('@${p.name}'),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: scheme.primary,
+                        ),
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => FriendScreen(p),
+                            ),
+                          );
+                          if (mounted) _reload();
+                        },
+                      ),
+                    if (data.friends.length > 3)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const SizedBox(
+                          width: 40,
+                          child: Icon(Icons.group_outlined),
+                        ),
+                        title: Text(l.seeAllFriends(data.friends.length)),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: scheme.primary,
+                        ),
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => _AllFriends(data.friends),
+                            ),
+                          );
+                          if (mounted) _reload();
+                        },
+                      ),
+                    if (data.requests.isEmpty && data.friends.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          l.noFriendsYet,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: scheme.onSurface.withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              if (data.requests.isEmpty && data.friends.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    l.noFriendsYet,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: scheme.onSurface.withValues(alpha: 0.6),
+              ),
+            // Trade and Challenge straight from the profile (2026-12-05, user): a friend
+            // to pick first.
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final (duel, icon, label) in [
+                  (false, Icons.swap_horiz, l.trade),
+                  (true, Icons.sports_esports, l.challenge),
+                ]) ...[
+                  if (duel) const SizedBox(width: 8),
+                  Expanded(
+                    child: FriendButton(
+                      icon: icon,
+                      label: label,
+                      color: scheme.primary,
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FriendPickerScreen(duel: duel),
+                          ),
+                        );
+                        if (mounted) _reload();
+                      },
                     ),
                   ),
-                ),
-            ],
+                ],
+              ],
+            ),
           ],
         );
       },
     );
   }
+}
+
+/// The profile's friend buttons (2026-12-05, user): flat, in the theme's accent, side
+/// by side (the theme's buttons are full width).
+class FriendButton extends StatelessWidget {
+  const FriendButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onPressed,
+    super.key,
+  });
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    style: FilledButton.styleFrom(
+      backgroundColor: color,
+      foregroundColor:
+          ThemeData.estimateBrightnessForColor(color) == Brightness.dark
+          ? Colors.white
+          : Colors.black87,
+      minimumSize: const Size(0, 56),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    ),
+    icon: Icon(icon),
+    label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    onPressed: onPressed,
+  );
 }
 
 /// Every friend, from "See all".
@@ -1108,20 +1185,34 @@ class FriendScreen extends StatelessWidget {
           ],
           _FriendStats(friend.uid),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.swap_horiz),
-            label: Text(l.trade),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => TradeScreen(friend)),
-            ),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.tonalIcon(
-            icon: const Icon(Icons.sports_esports_outlined),
-            label: Text(l.challenge),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => ChallengeScreen(friend)),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: FriendButton(
+                  icon: Icons.swap_horiz,
+                  label: l.trade,
+                  color: Theme.of(context).colorScheme.primary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TradeScreen(friend),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FriendButton(
+                  icon: Icons.sports_esports,
+                  label: l.challenge,
+                  color: Theme.of(context).colorScheme.primary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ChallengeScreen(friend),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

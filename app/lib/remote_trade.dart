@@ -18,7 +18,7 @@ DocumentReference<Map<String, dynamic>> _doc(String id) =>
 String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
 /// The document with the server's Timestamp turned into a DateTime for [RemoteTrade].
-RemoteTrade? _read(DocumentSnapshot<Map<String, dynamic>> s, String me) {
+RemoteTrade? readTrade(DocumentSnapshot<Map<String, dynamic>> s, String me) {
   final d = s.data();
   if (d == null) return null;
   return RemoteTrade(s.id, {
@@ -46,7 +46,7 @@ Stream<RemoteTrade?> watchTrade(String friend) async* {
       'created': FieldValue.serverTimestamp(),
     });
   }
-  yield* ref.snapshots().map((s) => _read(s, me));
+  yield* ref.snapshots().map((s) => readTrade(s, me));
 }
 
 String _side(RemoteTrade t) => t.id.startsWith('${_uid!}_') ? 'a' : 'b';
@@ -101,7 +101,7 @@ Future<List<RemoteTrade>> myTrades() async {
   ]);
   return [
     for (final q in both)
-      for (final s in q.docs) ?_read(s, me),
+      for (final s in q.docs) ?readTrade(s, me),
   ];
 }
 

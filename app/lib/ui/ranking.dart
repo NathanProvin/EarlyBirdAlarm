@@ -185,7 +185,7 @@ class _RankButtonState extends State<RankButton> {
   }
 }
 
-/// The month's world ranking as a bar chart (2026-11-23): when it ends, then the top 10
+/// The ranking as a bar chart (2026-11-23; Points / Species tabs 2026-12-05): when it ends, then the top 10
 /// live, one horizontal bar per player sized by their points, and the player's own row
 /// below when they're further down.
 class RankingScreen extends StatefulWidget {
@@ -195,147 +195,84 @@ class RankingScreen extends StatefulWidget {
   State<RankingScreen> createState() => _RankingScreenState();
 }
 
-class _RankingScreenState extends State<RankingScreen> {
+class _RankingScreenState extends State<RankingScreen>
+    with SingleTickerProviderStateMixin {
   final _month = monthKey(DateTime.now());
-  // The month by default; the all-time board on the switch (user, 2026-11-27).
+  // Points or Species, as tabs (2026-12-05, user); the month or all time on the switch,
+  // the world or the friends on the toggle beside it: 8 boards, one choice per level.
+  late final _tabs = TabController(length: 2, vsync: this);
   bool _allTime = false;
-  // The friends' board, a third button right of the switch (user, 2026-11-28).
   bool _friends = false;
-  late final _tops = {_month: watchTop(_month), allTime: watchTop(allTime)};
   late final _saved = saveRank(store);
-  late final _mine = {
-    _month: _saved.then((_) => myRank(_month)),
-    allTime: _saved.then((_) => myRank(allTime)),
-  };
-  late final _friendsRows = _saved.then((_) => friendsBoard());
+  final _tops = <String, Stream<List<RankRow>>>{};
+  final _mine = <String, Future<({int rank, int total, int points})?>>{};
+  final _friendsRows = <String, Future<List<RankRow>>>{};
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final k = int.parse(_month);
     final end = DateTime.utc(k ~/ 100, k % 100 + 1);
     final days = (end.difference(DateTime.now().toUtc()).inMinutes / 1440)
         .ceil()
         .clamp(1, 31);
-    final board = _allTime ? allTime : _month;
-    final me = store.username;
     // "NOV" over "-4 d": the month's short name and the days left, on the switch.
     final short = DateFormat.MMM(l.localeName)
         .format(DateTime(k ~/ 100, k % 100))
         .replaceAll('.', '')
         .toUpperCase();
     return Scaffold(
-      appBar: AppBar(title: Text(l.rankWorld)),
+      appBar: AppBar(
+        title: Text(l.rankingTitle),
+        bottom: TabBar(
+          controller: _tabs,
+          tabs: [
+            Tab(icon: const Icon(Icons.stars), text: l.statPoints),
+            Tab(icon: const Icon(Icons.check_circle), text: l.statSpecies),
+          ],
+        ),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
               spacing: 8,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
                   flex: 7,
-                  // Faded while the friends' board shows; a tap comes back to it.
-                  child: AnimatedOpacity(
-                    opacity: _friends ? 0.5 : 1,
-                    duration: const Duration(milliseconds: 250),
-                    child: ModeSwitch(
-                      width: 1,
-                      series: _allTime,
-                      onChanged: (v) => setState(() {
-                        _allTime = v;
-                        _friends = false;
-                      }),
-                      left: '$short\n${l.rankDaysLeft(days)}',
-                      right: l.rankAllTime,
-                    ),
+                  child: ModeSwitch(
+                    width: 1,
+                    series: _allTime,
+                    onChanged: (v) => setState(() => _allTime = v),
+                    left: '$short\n${l.rankDaysLeft(days)}',
+                    right: l.rankAllTime,
                   ),
                 ),
                 Expanded(
                   flex: 3,
-                  child: _FriendsButton(
-                    on: _friends,
-                    onTap: () => setState(() => _friends = true),
+                  child: _ScopeToggle(
+                    friends: _friends,
+                    onChanged: (v) => setState(() => _friends = v),
                   ),
                 ),
               ],
             ),
           ),
           Expanded(
-            child: _friends
-                ? _friendsChart(context, me)
-                : FutureBuilder(
-              key: ValueKey(board),
-              future: _mine[board],
-              builder: (context, mine) {
-                final my = mine.data;
-                return StreamBuilder(
-                  stream: _tops[board],
-                  builder: (context, top) {
-                    final rows = top.data ?? const <RankRow>[];
-                    final inTop = rows.any((r) => r.name == me);
-                    // The longest bar is the leader's (or mine, should the list lag).
-                    final most = [
-                      1,
-                      ...rows.map((r) => r.points),
-                      ?my?.points,
-                    ].reduce(max);
-                    return ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        4,
-                        16,
-                        MediaQuery.paddingOf(context).bottom,
-                      ),
-                      children: [
-                        for (final r in rows)
-                          _Bar(
-                            // Ties share the rank of the first with that score.
-                            rank:
-                                rows.indexWhere((x) => x.points == r.points) +
-                                1,
-                            row: r,
-                            share: r.points / most,
-                            me: r.name == me,
-                            rewards: !_allTime,
-                          ),
-                        if (my != null && !inTop && top.hasData) ...[
-                          Icon(
-                            Icons.more_vert,
-                            size: 16,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          _Bar(
-                            rank: my.rank,
-                            row: (
-                              uid: '',
-                              name: me ?? '',
-                              points: my.points,
-                              avatar: store.avatar,
-                            ),
-                            share: my.points / most,
-                            me: true,
-                            rewards: !_allTime,
-                          ),
-                        ],
-                        if (my == null &&
-                            mine.connectionState == ConnectionState.done)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              l.rankEnter,
-                              textAlign: TextAlign.center,
-                              style: text.bodyLarge,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                );
-              },
+            child: TabBarView(
+              controller: _tabs,
+              children: [
+                for (final field in [pointsField, speciesField])
+                  _friends ? _friendsChart(field) : _worldChart(field),
+              ],
             ),
           ),
         ],
@@ -343,89 +280,189 @@ class _RankingScreenState extends State<RankingScreen> {
     );
   }
 
-  /// The friends' board: the all-time chart without the rewards.
-  Widget _friendsChart(BuildContext context, String? me) => FutureBuilder(
-    future: _friendsRows,
-    builder: (context, snap) {
-      final l = AppLocalizations.of(context);
-      final rows = snap.data;
-      if (rows == null) {
-        return Center(
-          child: snap.hasError
-              ? Text(l.accountError)
-              : const CircularProgressIndicator(),
-        );
-      }
-      final most = [1, ...rows.map((r) => r.points)].reduce(max);
-      return ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          4,
-          16,
-          MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          for (final r in rows)
-            _Bar(
-              rank: rows.indexWhere((x) => x.points == r.points) + 1,
-              row: r,
-              share: r.points / most,
-              me: r.name == me,
-              rewards: false,
-            ),
-          if (rows.length <= 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                l.noFriendsYet,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
+  /// The world's top 10 on the board shown, and this player's row below if further down.
+  Widget _worldChart(String field) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final board = _allTime ? allTime : _month;
+    final key = '$board|$field';
+    final me = store.username;
+    // The months' points only win cards.
+    final rewards = !_allTime && field == pointsField;
+    return FutureBuilder(
+      key: ValueKey(key),
+      future: _mine[key] ??= _saved.then((_) => myRank(board, field)),
+      builder: (context, mine) {
+        final my = mine.data;
+        return StreamBuilder(
+          stream: _tops[key] ??= watchTop(board, field),
+          builder: (context, top) {
+            final rows = top.data ?? const <RankRow>[];
+            final inTop = rows.any((r) => r.name == me);
+            // The longest bar is the leader's (or mine, should the list lag).
+            final most = [
+              1,
+              ...rows.map((r) => r.points),
+              ?my?.points,
+            ].reduce(max);
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                MediaQuery.paddingOf(context).bottom,
               ),
-            ),
-        ],
-      );
-    },
-  );
+              children: [
+                for (final r in rows)
+                  _Bar(
+                    // Ties share the rank of the first with that score.
+                    rank: rows.indexWhere((x) => x.points == r.points) + 1,
+                    row: r,
+                    share: r.points / most,
+                    me: r.name == me,
+                    rewards: rewards,
+                  ),
+                if (my != null && !inTop && top.hasData) ...[
+                  Icon(
+                    Icons.more_vert,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  _Bar(
+                    rank: my.rank,
+                    row: (
+                      uid: '',
+                      name: me ?? '',
+                      points: my.points,
+                      avatar: store.avatar,
+                    ),
+                    share: my.points / most,
+                    me: true,
+                    rewards: rewards,
+                  ),
+                ],
+                if (my == null && mine.connectionState == ConnectionState.done)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      l.rankEnter,
+                      textAlign: TextAlign.center,
+                      style: text.bodyLarge,
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// This player and their friends on the board shown, without rewards.
+  Widget _friendsChart(String field) {
+    final board = _allTime ? allTime : _month;
+    final key = '$board|$field';
+    final me = store.username;
+    return FutureBuilder(
+      key: ValueKey('friends|$key'),
+      future: _friendsRows[key] ??= _saved.then(
+        (_) => friendsBoard(board, field),
+      ),
+      builder: (context, snap) {
+        final l = AppLocalizations.of(context);
+        final rows = snap.data;
+        if (rows == null) {
+          return Center(
+            child: snap.hasError
+                ? Text(l.accountError)
+                : const CircularProgressIndicator(),
+          );
+        }
+        final most = [1, ...rows.map((r) => r.points)].reduce(max);
+        return ListView(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            for (final r in rows)
+              _Bar(
+                rank: rows.indexWhere((x) => x.points == r.points) + 1,
+                row: r,
+                share: r.points / most,
+                me: r.name == me,
+                rewards: false,
+              ),
+            if (rows.length <= 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  l.noFriendsYet,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
-/// "Friends", right of the month / all-time switch: the same 56 dp pill, filled with the
-/// accent while its board shows.
-class _FriendsButton extends StatelessWidget {
-  const _FriendsButton({required this.on, required this.onTap});
-  final bool on;
-  final VoidCallback onTap;
+/// World or Friends, right of the month / all-time switch: the same 56 dp pill, split
+/// in two icons, the one shown filled with the accent.
+class _ScopeToggle extends StatelessWidget {
+  const _ScopeToggle({required this.friends, required this.onChanged});
+  final bool friends;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: on,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          height: 56,
-          margin: const EdgeInsets.only(top: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? scheme.primary : scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              AppLocalizations.of(context).friends,
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                fontWeight: FontWeight.bold,
-                color: on
-                    ? scheme.onPrimary
-                    : scheme.onSecondaryContainer.withValues(alpha: 0.7),
+    return Container(
+      height: 56,
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          for (final (on, icon, label) in [
+            (false, Icons.public, l.viewWorld),
+            (true, Icons.group, l.friends),
+          ])
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: friends == on,
+                label: label,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => onChanged(on),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: friends == on ? scheme.primary : null,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: friends == on
+                          ? scheme.onPrimary
+                          : scheme.onSecondaryContainer.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }

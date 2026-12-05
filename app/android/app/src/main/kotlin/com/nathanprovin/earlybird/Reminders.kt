@@ -63,7 +63,10 @@ object Reminders {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) return Reminders.rearm(context)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            Invites.rearm(context)
+            return Reminders.rearm(context)
+        }
         val manager = context.getSystemService(NotificationManager::class.java)
         val builder = if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(

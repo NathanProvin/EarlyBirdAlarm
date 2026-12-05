@@ -1377,4 +1377,91 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get duelBack => 'Zurück zum Duell';
+
+  @override
+  String get duelist => '1v1';
+
+  @override
+  String goalDuelist(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Duelle gewonnen',
+      one: '1 Duell gewonnen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duelVictory => 'Sieg!';
+
+  @override
+  String get duelDefeat => 'Niederlage';
+
+  @override
+  String get duelTie => 'Unentschieden';
+
+  @override
+  String duelCardsWon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Karten gewonnen',
+      one: '1 Karte gewonnen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duelBetLost(String name) {
+    return '$name gewinnt deinen Einsatz';
+  }
+
+  @override
+  String get duelYou => 'Du';
+
+  @override
+  String get duelTooLate => 'Zu spät';
+
+  @override
+  String inviteChallenge(String name) {
+    return '$name fordert dich zum Duell heraus!';
+  }
+
+  @override
+  String inviteTrade(String name) {
+    return '$name möchte Karten mit dir tauschen';
+  }
+
+  @override
+  String get inviteView => 'Ansehen';
+
+  @override
+  String get inviteLater => 'Später';
+
+  @override
+  String get inviteChannel => 'Freunde';
+
+  @override
+  String get rankingTitle => 'Rangliste';
+
+  @override
+  String get whatsNew => 'Neuigkeiten';
+
+  @override
+  String get notesCraft =>
+      'Fehlerbehebung: Kartenverdopplung in der Schmiede und bei Serien.';
+
+  @override
+  String get notesRanking => 'Neue Rangliste: Wer hat die meisten Arten?';
+
+  @override
+  String get notesChallenge =>
+      'Fordere Freunde heraus: setze deine Karten und tritt 1v1 an!';
+
+  @override
+  String get notesTry => 'Ausprobieren!';
+
+  @override
+  String get challengeWith => 'Herausfordern…';
 }

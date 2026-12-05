@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../account.dart';
 import '../birds.dart';
 import '../cards.dart';
+import '../invites.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../profile.dart';
@@ -13,6 +14,7 @@ import '../remote_trade.dart';
 import '../trade.dart';
 import 'account.dart';
 import 'card.dart';
+import 'challenge.dart';
 import 'collection.dart';
 import 'profile.dart';
 import 'theme.dart';
@@ -21,13 +23,15 @@ import 'theme.dart';
 /// picker, then the trade screen with the friend chosen (also reached from a friend's
 /// profile). Face-to-face trades over Nearby were removed (git tag `face-to-face-trade`).
 class FriendPickerScreen extends StatelessWidget {
-  const FriendPickerScreen({super.key});
+  const FriendPickerScreen({this.duel = false, super.key});
+  final bool
+  duel; // a friend to challenge (from the profile), not to trade with
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.tradeWith)),
+      appBar: AppBar(title: Text(duel ? l.challengeWith : l.tradeWith)),
       body: FutureBuilder(
         future: Future.wait([social(store), myTrades()]),
         builder: (context, snap) {
@@ -77,10 +81,17 @@ class FriendPickerScreen extends StatelessWidget {
                 ListTile(
                   leading: Avatar(f.avatar),
                   title: Text('@${f.name}'),
-                  subtitle: open.contains(f.uid) ? Text(l.tradeOpen) : null,
-                  trailing: const Icon(Icons.swap_horiz),
+                  subtitle: !duel && open.contains(f.uid)
+                      ? Text(l.tradeOpen)
+                      : null,
+                  trailing: Icon(
+                    duel ? Icons.sports_esports : Icons.swap_horiz,
+                  ),
                   onTap: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(builder: (_) => TradeScreen(f)),
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          duel ? ChallengeScreen(f) : TradeScreen(f),
+                    ),
                   ),
                 ),
             ],
@@ -111,6 +122,7 @@ class _TradeScreenState extends State<TradeScreen> {
   @override
   void initState() {
     super.initState();
+    openFriend = widget.friend.uid;
     myTrades().then((all) {
       if (!mounted) return;
       final here = all.where((t) => t.friend == widget.friend.uid).firstOrNull;
@@ -120,6 +132,7 @@ class _TradeScreenState extends State<TradeScreen> {
 
   @override
   void dispose() {
+    if (openFriend == widget.friend.uid) openFriend = null;
     unawaited(sweepTrades(store)); // the profile dot, up to date
     super.dispose();
   }

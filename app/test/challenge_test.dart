@@ -1,8 +1,37 @@
 import 'package:early_bird/cards.dart';
 import 'package:early_bird/challenge.dart';
+import 'package:early_bird/invites.dart';
+import 'package:early_bird/series.dart';
+import 'package:early_bird/store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 List<bool> _ans(String s) => [for (final c in s.split('')) c == '1'];
+
+CardData _card(String rarity) => CardData.fromJson({
+  'bird': 'robin',
+  'stats': <String, dynamic>{},
+  'quality': 50,
+  'rarity': rarity,
+  'earned': DateTime(2026).toIso8601String(),
+});
+
+Map<String, dynamic> _doc([Map<String, dynamic> more = const {}]) => {
+  'a': 'me',
+  'b': 'you',
+  'by': 'me',
+  'level': 0,
+  'tier': 'common',
+  'rounds': [
+    for (var i = 0; i < duelDrawn; i++)
+      {
+        'b': 'robin',
+        'r': 'r.mp3',
+        'c': ['robin', 'wren'],
+      },
+  ],
+  ...more,
+};
 
 void main() {
   test('duel: out of lives, most lives after 20, sudden death', () {
@@ -87,5 +116,48 @@ void main() {
     );
     expect(lost.result, 'them');
     expect(Challenge('me_you', doc(), 'you').mine, isFalse); // received
+  });
+
+  test('answers are the photo tapped: right when it is the bird', () {
+    final h = Challenge('me_you', _doc(), 'me').hash;
+    final c = Challenge(
+      'me_you',
+      _doc({
+        'aOk': h,
+        'bOk': h,
+        'aAns': [0, 1, -1],
+        'bAns': [true],
+      }),
+      'me',
+    );
+    expect(c.myAnswers, [true, false, false]);
+    expect(c.myPicks, [0, 1, -1]);
+    expect(c.theirAnswers, [true]); // the first duels' right / wrong
+    expect(c.theirPicks, [null]);
+  });
+
+  test('invites: a challenge received, not one sent', () {
+    final at = DateTime(2026, 12, 5);
+    final got = Challenge('me_you', _doc({'by': 'you', 'created': at}), 'me');
+    final sent = Challenge('me_you', _doc({'created': at}), 'me');
+    expect(invitesIn(const [], [got]), [
+      (key: 'c|me_you|${at.millisecondsSinceEpoch}', friend: 'you', duel: true),
+    ]);
+    expect(invitesIn(const [], [sent]), isEmpty);
+  });
+
+  test('a duel lost is not a trade; a duel won counts for 1v1', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final s = await Store.load();
+    final c = _card('rare');
+    await s.stake(const [], [c]);
+    await s.stake([c], const [], [c]); // lost
+    expect((s.cards.length, s.given.single.lost), (0, true));
+    expect(CardData.fromJson(s.given.single.toJson()).lost, isTrue);
+    int owned(String id) => s.seriesNow.firstWhere((x) => x.id == id).owned;
+    expect(owned(trader), 0);
+    await s.stake(const [], const [], const [], true);
+    expect((s.duelsWon, owned(duelist)), (1, 1));
   });
 }

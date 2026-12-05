@@ -182,6 +182,18 @@ Future<List<PlayerProfile>> _profiles(Iterable<String> uids) async => [
     if (p.data() case final d?) PlayerProfile(p.id, d),
 ];
 
+/// One player's profile (null if it can't be read).
+Future<PlayerProfile?> profileOf(String uid) async =>
+    (await _profiles([uid])).firstOrNull;
+
+/// Whether this player has a friend at all (one read): background checks for trades and
+/// challenges run only then (invites.dart).
+Future<void> noteFriends(Store store) async {
+  final uid = _uid;
+  if (uid == null) return;
+  store.hasFriends = (await _friends(uid).limit(1).get()).docs.isNotEmpty;
+}
+
 /// Who asked to be this player's friend (blocked players left out), and their friends.
 Future<({List<PlayerProfile> requests, List<PlayerProfile> friends})> social(
   Store store,
@@ -201,6 +213,7 @@ Future<({List<PlayerProfile> requests, List<PlayerProfile> friends})> social(
       if (r.data()['from'] case final String from when !blocked.contains(from))
         from,
   ]);
+  store.hasFriends = friends.docs.isNotEmpty;
   return (
     requests: requests,
     friends: await _profiles([for (final f in friends.docs) f.id]),

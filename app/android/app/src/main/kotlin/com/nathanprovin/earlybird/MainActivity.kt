@@ -19,7 +19,22 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        /// On screen: invites pop up in the app, no notification (Invites.kt).
+        @Volatile var visible = false
+    }
+
     private var holdLockScreen = false
+
+    override fun onResume() {
+        super.onResume()
+        visible = true
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
+    }
 
     // The alarm plugin hides the app from the lock screen as soon as the alarm stops;
     // keep it visible until the user has seen the pop-up and the reveal.
@@ -143,6 +158,12 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 (call.arguments as String?)?.let { Reminders.schedule(this, it) }
                     ?: Reminders.cancel(this)
+                result.success(null)
+            }
+        // Background checks for trades and challenges received (Invites.kt, invites.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "early_bird/invites")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "arm") Invites.arm(this) else Invites.cancel(this)
                 result.success(null)
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "early_bird/version")

@@ -2345,6 +2345,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the duel'**
   String get duelBack;
+
+  /// No description provided for @duelist.
+  ///
+  /// In en, this message translates to:
+  /// **'1v1'**
+  String get duelist;
+
+  /// No description provided for @goalDuelist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 duel won} other{{count} duels won}}'**
+  String goalDuelist(int count);
+
+  /// No description provided for @duelVictory.
+  ///
+  /// In en, this message translates to:
+  /// **'Victory!'**
+  String get duelVictory;
+
+  /// No description provided for @duelDefeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Defeat'**
+  String get duelDefeat;
+
+  /// No description provided for @duelTie.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get duelTie;
+
+  /// No description provided for @duelCardsWon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card won} other{{count} cards won}}'**
+  String duelCardsWon(int count);
+
+  /// No description provided for @duelBetLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} takes your bet'**
+  String duelBetLost(String name);
+
+  /// No description provided for @duelYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get duelYou;
+
+  /// No description provided for @duelTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late'**
+  String get duelTooLate;
+
+  /// No description provided for @inviteChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} challenges you to a duel!'**
+  String inviteChallenge(String name);
+
+  /// No description provided for @inviteTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to trade cards with you'**
+  String inviteTrade(String name);
+
+  /// No description provided for @inviteView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get inviteView;
+
+  /// No description provided for @inviteLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get inviteLater;
+
+  /// No description provided for @inviteChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get inviteChannel;
+
+  /// No description provided for @rankingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get rankingTitle;
+
+  /// No description provided for @whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew;
+
+  /// No description provided for @notesCraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug fix: card duplication in the forge and series.'**
+  String get notesCraft;
+
+  /// No description provided for @notesRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated ranking page: check who got the most species!'**
+  String get notesRanking;
+
+  /// No description provided for @notesChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge a friend: bet your cards, then 1v1 your friends!'**
+  String get notesChallenge;
+
+  /// No description provided for @notesTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Test it!'**
+  String get notesTry;
+
+  /// No description provided for @challengeWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge…'**
+  String get challengeWith;
 }
 
 class _AppLocalizationsDelegate

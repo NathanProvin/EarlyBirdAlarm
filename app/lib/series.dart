@@ -207,6 +207,7 @@ const sharpEar = 'sharp-ear',
     explorer = 'explorer';
 const fullHouse = 'full-house',
     trader = 'trader',
+    duelist = 'duelist',
     influencer = 'influencer',
     score = 'score',
     podium = 'podium',
@@ -219,6 +220,7 @@ const achievementGoals = <String, (int, List<int>)>{
   twitcher: (1, [30, 75, 200, 500, 1000]),
   influencer: (1, [1, 2, 3, 5, 10]), // friends joined through the invite link
   trader: (1, [1, 3, 8, 20, 50]), // cards traded away
+  duelist: (1, [1, 5, 10, 25, 50]), // duels won ("1v1", 2026-12-05)
   fullSet: (1, [2, 3, 4, 5, 6]), // rarities owned; 6 = Shiny too
   perfectSpecimen: (2, [76, 81, 91, 96, 100]), // best quality, %: >75 … 100
   rareFinds: (2, [5, 25, 75, 250, 1000]),
@@ -286,6 +288,7 @@ typedef Play = ({
   int bestStreak, // right answers in a row, alarms and Training
   int bestAlarmStreak, // days of right alarm answers in a row
   int given, // cards traded away
+  int duelsWon, // duels won against friends
   int friends, // friends joined through the invite link
   int crafted, // cards forged
   int podium, // Podium tiers reached
@@ -390,6 +393,7 @@ List<SeriesState> seriesStates(
     explorer: {for (final c in cards) ?zoneOf(c.region)}.length,
     fullHouse: series.where((s) => s.complete).length,
     trader: play.given,
+    duelist: play.duelsWon,
     influencer: play.friends,
     score: collectionPoints(cards),
     podium: play.podium,
