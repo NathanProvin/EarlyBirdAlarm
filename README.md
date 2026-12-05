@@ -47,9 +47,11 @@ German and Spanish.
   <img src="store/screenshots/1-quiz.png" alt="The alarm quiz: four photos, guess the bird" width="180">
   <img src="store/screenshots/2-card.png" alt="A card with its group, habitat and diet badges and its Art number" width="180">
   <img src="store/screenshots/3-collection.png" alt="The collection" width="180">
-  <img src="store/screenshots/4-map.png" alt="The missing-species map: Iberia and North Africa, coloured by species still missing" width="180">
-  <img src="store/screenshots/5-booster.png" alt="Training: a pile of boosters" width="180">
-  <img src="store/screenshots/6-alarms.png" alt="The alarms" width="180">
+  <img src="store/screenshots/4-ranking.png" alt="The world ranking of the month, with avatars, medals and reward cards" width="180">
+  <img src="store/screenshots/5-profile.png" alt="A profile: avatar, hall of fame, points and rank" width="180">
+  <img src="store/screenshots/6-achievements.png" alt="Achievements in five tiers" width="180">
+  <img src="store/screenshots/7-map.png" alt="The missing-species map: Iberia and North Africa, coloured by species still missing" width="180">
+  <img src="store/screenshots/8-alarm.png" alt="Setting an alarm with the time wheels" width="180">
 </p>
 
 ## Features

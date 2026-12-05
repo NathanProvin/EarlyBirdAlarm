@@ -187,6 +187,47 @@ En español, inglés, francés y alemán.
 
 Para pajareros, amantes de la naturaleza, coleccionistas y cualquiera que esté harto de su alarma de siempre.
 
+## What's new — 1.5.0+11 (≤ 500 chars each)
+### EN
+New in 1.5
+• Challenge a friend: bet your cards, then 1v1 on bird songs. 3 lives, sudden death, the winner takes both bets
+• Trades and challenges you receive now pop up, with a notification when the app is closed
+• Rankings: a new Species board, world or friends, this month or all time
+• Won several cards? Pull them off the pile one by one
+• Card picker: species search and rarity filter
+• New achievement: 1v1
+• Fixed: cards could be duplicated in the forge and series
+
+### FR
+Nouveautés 1.5
+• Défie un ami : misez vos cartes, puis affrontez-vous en 1v1 sur les chants. 3 vies, mort subite, le gagnant rafle tout
+• Les échanges et défis reçus s'affichent, avec une notification quand l'appli est fermée
+• Classements : nouveau classement des espèces, monde ou amis, ce mois ou toujours
+• Plusieurs cartes gagnées ? Tire-les une par une
+• Choix des cartes : recherche et filtre de rareté
+• Nouveau succès : 1v1
+• Corrigé : duplication de cartes dans la forge et les quêtes
+
+### DE
+Neu in 1.5
+• Fordere Freunde heraus: setzt eure Karten und tretet 1v1 bei Vogelstimmen an. 3 Leben, Sudden Death, der Sieger nimmt alles
+• Tausch- und Duellanfragen erscheinen sofort, mit Benachrichtigung bei geschlossener App
+• Ranglisten: neue Arten-Rangliste, Welt oder Freunde, Monat oder Allzeit
+• Mehrere Karten gewonnen? Zieh sie einzeln vom Stapel
+• Kartenauswahl: Artensuche und Seltenheitsfilter
+• Neuer Erfolg: 1v1
+• Behoben: Karten ließen sich in der Schmiede und bei Serien verdoppeln
+
+### ES
+Novedades 1.5
+• Reta a un amigo: apostad vuestras cartas y enfrentaos 1v1 con cantos de aves. 3 vidas, muerte súbita, el ganador se lleva todo
+• Los intercambios y retos recibidos aparecen, con notificación si la app está cerrada
+• Clasificaciones: nueva de especies, mundo o amigos, este mes o siempre
+• ¿Varias cartas ganadas? Sácalas del montón una a una
+• Selección de cartas: búsqueda y filtro de rareza
+• Nuevo logro: 1v1
+• Corregido: duplicación de cartas en la forja y las series
+
 ## What's new — 1.4.1+10 (≤ 500 chars each; replaces 1.4.0's, which was never published)
 ### EN
 New in 1.4
@@ -386,11 +427,13 @@ No violence, sexual content, profanity or gambling (no purchases; boosters are f
 ## Licenses to mention (also in the app's Credits)
 GBIF.org (occurrences, only monthly counts used), Wikidata (CC0), Wikimedia Commons photos (per-photo licenses, credited on each card), xeno-canto recordings (CC0 / BY / BY-SA; a few BY-NC / BY-NC-SA, **to replace before any monetization**), AVONET (Tobias et al. 2022, CC BY 4.0), Wikipedia, Natural Earth (public domain).
 
-## Screenshots (phone, 1080 × 2340, `store/screenshots/`, English, Gull theme; 2026-11-20 for 1.2)
-Taken on the S22 (dev build, test collection), status bar painted over with the app background. Also in the README:
+## Screenshots (phone, 1080 × 2340, `store/screenshots/`, English; 2026-11-28 for 1.4.1)
+Taken on the S22, status bar painted over with the app background. 1, 2 and 7 kept from 1.2 (dev build, test collection, Gull theme); 3–6 and 8 from the user's own collection (release build, dark phone theme, app language switched to English for the shots), the email on the profile painted out. Also in the README:
 1. `1-quiz.png`: the quiz, 4 Australian birds (thornbills, gerygone, heathwren).
 2. `2-card.png`: a Rare Yellow Thornbill card, the habitat badge's label slid out ("Habitat · Shrubland"), Art 1/2.
-3. `3-collection.png`: the collection grid (a Shiny Leucistic chaffinch, Legendary cards with badges and Art).
-4. `4-map.png`: the missing-species map (Plus) over Iberia and North Africa, legend at the top.
-5. `5-booster.png`: Training, a pile of boosters, Plus badge.
-6. `6-alarms.png`: the alarms list (2026-11-04).
+3. `3-collection.png`: the collection grid (a Shiny Leucistic chaffinch, Legendary and Epic cards).
+4. `4-ranking.png`: the world ranking of November, avatars with medals, reward cards (real players' @names).
+5. `5-profile.png`: @TheDev's profile: avatar, hall of fame, 2,203 points, #5, Friends buttons.
+6. `6-achievements.png`: achievements page 1 (Collector IV, Local expert IV, Twitcher III…).
+7. `7-map.png`: the missing-species map (Plus) over Iberia and North Africa, legend at the top.
+8. `8-alarm.png`: a new alarm, the time wheels, Monday–Friday selected.
