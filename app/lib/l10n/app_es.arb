@@ -397,5 +397,8 @@
   "challengeWith": "Retar a…",
   "duelSpoils": "Ganada a {name}",
   "duelReveal": "{count, plural, =1{Revelar la carta} other{Revelar las {count} cartas}}",
-  "viewSelected": "Elegidas"
+  "viewSelected": "Elegidas",
+  "stackReveal": "Arrastra la carta para revelarla",
+  "stackNext": "Deslízala para ver la siguiente",
+  "stackAll": "Deslízala para ver todas tus cartas"
 }

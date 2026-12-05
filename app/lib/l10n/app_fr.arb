@@ -397,5 +397,8 @@
   "challengeWith": "Défier…",
   "duelSpoils": "Gagnée contre {name}",
   "duelReveal": "{count, plural, =1{Révéler la carte} other{Révéler les {count} cartes}}",
-  "viewSelected": "Choisies"
+  "viewSelected": "Choisies",
+  "stackReveal": "Tire la carte pour la révéler",
+  "stackNext": "Balaie-la pour la carte suivante",
+  "stackAll": "Balaie-la pour voir toutes tes cartes"
 }

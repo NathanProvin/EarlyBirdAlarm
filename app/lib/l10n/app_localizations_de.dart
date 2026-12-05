@@ -1483,4 +1483,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewSelected => 'Gewählt';
+
+  @override
+  String get stackReveal => 'Zieh die Karte, um sie aufzudecken';
+
+  @override
+  String get stackNext => 'Wisch sie weg für die nächste Karte';
+
+  @override
+  String get stackAll => 'Wisch sie weg, um alle Karten zu sehen';
 }

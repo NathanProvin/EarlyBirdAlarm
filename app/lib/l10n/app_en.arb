@@ -462,5 +462,8 @@
   "@duelSpoils": {"placeholders": {"name": {"type": "String"}}},
   "duelReveal": "{count, plural, =1{Reveal the card} other{Reveal the {count} cards}}",
   "@duelReveal": {"placeholders": {"count": {"type": "int"}}},
-  "viewSelected": "Selected"
+  "viewSelected": "Selected",
+  "stackReveal": "Pull the card to reveal it",
+  "stackNext": "Swipe it away for the next card",
+  "stackAll": "Swipe it away to see all your cards"
 }

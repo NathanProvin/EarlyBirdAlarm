@@ -18,6 +18,7 @@ import 'card.dart';
 import 'challenge.dart';
 import 'collection.dart';
 import 'profile.dart';
+import 'stack_reveal.dart';
 import 'theme.dart';
 
 /// Trading with friends at a distance (2026-11-13): the Collection's ⇄ opens this friend
@@ -291,36 +292,23 @@ class _TradeScreenState extends State<TradeScreen> {
     ),
   );
 
-  Widget _done(AppLocalizations l, TextTheme text, List<CardData> cards) =>
-      Column(
-        children: [
-          const SizedBox(height: 8),
-          Text(l.tradeDone, style: text.titleLarge),
-          Expanded(
-            // The cards received flip in one by one, like a booster.
-            child: PageView(
-              children: [
-                for (final c in cards)
-                  if (birdById(c.birdId) case final b?)
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: CardDetail(bird: b, card: c, flipIn: true),
-                    ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-              ),
-              child: Text(l.done),
-            ),
-          ),
-        ],
-      );
+  Widget _done(
+    AppLocalizations l,
+    TextTheme text,
+    List<CardData> cards,
+  ) => Column(
+    children: [
+      const SizedBox(height: 8),
+      Text(l.tradeDone, style: text.titleLarge),
+      Expanded(
+        // The cards received as a pile to swipe, each flipping in (2026-12-05).
+        child: CardStack(
+          cards: cards,
+          onDone: () => Navigator.of(context).pop(),
+        ),
+      ),
+    ],
+  );
 }
 
 /// One side's offer: small cards in a row, and an "add" tile for this phone's side.

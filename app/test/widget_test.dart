@@ -20,6 +20,7 @@ import 'package:early_bird/ui/onboarding.dart';
 import 'package:early_bird/ui/region.dart';
 import 'package:early_bird/ui/ring.dart';
 import 'package:early_bird/ui/settings.dart';
+import 'package:early_bird/ui/stack_reveal.dart';
 import 'package:early_bird/ui/tips.dart';
 import 'package:early_bird/ui/twitch.dart';
 import 'package:flutter/material.dart';
@@ -510,6 +511,70 @@ void main() {
       expect(s.played, [song.file, other.file]);
     },
   );
+
+  testWidgets('card stack: pull to reveal, swipe for the next, then all', (
+    tester,
+  ) async {
+    debugContentDir(Directory.systemTemp.createTempSync('eb_stack'));
+    var done = 0;
+    final cards = [
+      for (final (i, id) in ['robin', 'tit'].indexed)
+        CardData.fromJson({
+          'bird': id,
+          'stats': <String, dynamic>{},
+          'quality': 50,
+          'rarity': 'common',
+          'earned': DateTime(2026, 1, i + 1).toIso8601String(),
+        }),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CardStack(cards: cards, onDone: () => done++),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.byType(CardFlip), findsNothing);
+    // A short pull springs back, face down.
+    await tester.timedDrag(
+      find.byType(CardBack).last,
+      const Offset(0, -20),
+      const Duration(milliseconds: 400),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(CardFlip), findsNothing);
+    // Pulled far: it flips.
+    await tester.drag(find.byType(CardBack).last, const Offset(0, -300));
+    await tester.pump(); // the animation's first frame
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byType(CardFlip), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    // Swiped away: the next card, face down.
+    await tester.drag(find.byType(CardFlip), const Offset(400, 0));
+    await tester.pump(); // the animation's first frame
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.byType(CardFlip), findsNothing);
+    // A tap reveals, another sends it away: then every card, and Done.
+    await tester.tap(find.byType(CardBack).last);
+    await tester.pump(); // the animation's first frame
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byType(CardFlip));
+    await tester.pump(); // the animation's first frame
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byType(CardTile), findsNWidgets(2));
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
+  });
 
   testWidgets('booster: a tap opens it, a drag only tilts the pile', (
     tester,

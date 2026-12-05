@@ -2489,6 +2489,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected'**
   String get viewSelected;
+
+  /// No description provided for @stackReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull the card to reveal it'**
+  String get stackReveal;
+
+  /// No description provided for @stackNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe it away for the next card'**
+  String get stackNext;
+
+  /// No description provided for @stackAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe it away to see all your cards'**
+  String get stackAll;
 }
 
 class _AppLocalizationsDelegate

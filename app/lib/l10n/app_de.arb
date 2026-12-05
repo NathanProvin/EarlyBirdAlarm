@@ -397,5 +397,8 @@
   "challengeWith": "Herausfordern…",
   "duelSpoils": "Gewonnen gegen {name}",
   "duelReveal": "{count, plural, =1{Karte aufdecken} other{{count} Karten aufdecken}}",
-  "viewSelected": "Gewählt"
+  "viewSelected": "Gewählt",
+  "stackReveal": "Zieh die Karte, um sie aufzudecken",
+  "stackNext": "Wisch sie weg für die nächste Karte",
+  "stackAll": "Wisch sie weg, um alle Karten zu sehen"
 }

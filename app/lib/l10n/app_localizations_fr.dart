@@ -1485,4 +1485,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewSelected => 'Choisies';
+
+  @override
+  String get stackReveal => 'Tire la carte pour la révéler';
+
+  @override
+  String get stackNext => 'Balaie-la pour la carte suivante';
+
+  @override
+  String get stackAll => 'Balaie-la pour voir toutes tes cartes';
 }
