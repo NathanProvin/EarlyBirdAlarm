@@ -673,7 +673,13 @@ class _CardPickerState extends State<CardPicker> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            // A sheet runs under the navigation bar (48 dp with 3 buttons).
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
             child: FilledButton(
               onPressed: () => Navigator.of(context).pop([
                 for (final c in sorted)

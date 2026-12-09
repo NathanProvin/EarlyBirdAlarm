@@ -162,7 +162,9 @@ class _LurePickerState extends State<_LurePicker> {
         padding: EdgeInsets.only(
           left: 16,
           right: 16,
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
+          bottom:
+              MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.paddingOf(context).bottom,
         ),
         child: Column(
           children: [

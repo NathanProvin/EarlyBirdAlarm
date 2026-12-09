@@ -2358,6 +2358,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 duel won} other{{count} duels won}}'**
   String goalDuelist(int count);
 
+  /// No description provided for @cardStealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Card stealer'**
+  String get cardStealer;
+
+  /// No description provided for @goalCardStealer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card won in duels} other{{count} cards won in duels}}'**
+  String goalCardStealer(int count);
+
+  /// No description provided for @grandChelem.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Slam'**
+  String get grandChelem;
+
+  /// No description provided for @goalGrandChelem.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 achievement card won} other{{count} achievement cards won}}'**
+  String goalGrandChelem(int count);
+
   /// No description provided for @duelVictory.
   ///
   /// In en, this message translates to:
@@ -2459,6 +2483,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Challenge a friend: bet your cards, then 1v1 your friends!'**
   String get notesChallenge;
+
+  /// No description provided for @notesUi.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple UI improvements.'**
+  String get notesUi;
+
+  /// No description provided for @notesAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'New achievements: Grand Slam (complete all achievements) and Card Stealer (cards won in duels): go challenge your friends!'**
+  String get notesAchievements;
 
   /// No description provided for @notesTry.
   ///

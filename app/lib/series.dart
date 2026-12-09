@@ -208,10 +208,12 @@ const sharpEar = 'sharp-ear',
 const fullHouse = 'full-house',
     trader = 'trader',
     duelist = 'duelist',
+    cardStealer = 'card-stealer',
     influencer = 'influencer',
     score = 'score',
     podium = 'podium',
-    birdCaller = 'bird-caller';
+    birdCaller = 'bird-caller',
+    grandChelem = 'grand-chelem';
 
 /// Each achievement's page (1-4) and the goal of each of its 5 tiers.
 const achievementGoals = <String, (int, List<int>)>{
@@ -221,6 +223,7 @@ const achievementGoals = <String, (int, List<int>)>{
   influencer: (1, [1, 2, 3, 5, 10]), // friends joined through the invite link
   trader: (1, [1, 3, 8, 20, 50]), // cards traded away
   duelist: (1, [1, 5, 10, 25, 50]), // duels won ("1v1", 2026-12-05)
+  cardStealer: (1, [1, 5, 25, 50, 100]), // cards won in duels (2026-12-09)
   fullSet: (1, [2, 3, 4, 5, 6]), // rarities owned; 6 = Shiny too
   perfectSpecimen: (2, [76, 81, 91, 96, 100]), // best quality, %: >75 … 100
   rareFinds: (2, [5, 25, 75, 250, 1000]),
@@ -240,6 +243,9 @@ const achievementGoals = <String, (int, List<int>)>{
   score: (4, [300, 2000, 5000, 20000, 100000]), // collection points
   podium: (4, [1, 2, 3, 4, 5]), // Podium tiers reached (podiumTiers)
   birdCaller: (4, [3, 15, 45, 200, 500]), // Lures used
+  // Achievement cards won (tiers collected): 1 / 5 / 20 / 50 / 99 % of the other
+  // achievements' 130 tiers (a test keeps it in step when one is added).
+  grandChelem: (4, [1, 7, 26, 65, 129]),
 };
 
 /// Achievements collected before the tiers (one goal each, saved as their id): the
@@ -289,6 +295,7 @@ typedef Play = ({
   int bestAlarmStreak, // days of right alarm answers in a row
   int given, // cards traded away
   int duelsWon, // duels won against friends
+  int duelCards, // cards won in duels
   int friends, // friends joined through the invite link
   int crafted, // cards forged
   int podium, // Podium tiers reached
@@ -394,10 +401,14 @@ List<SeriesState> seriesStates(
     fullHouse: series.where((s) => s.complete).length,
     trader: play.given,
     duelist: play.duelsWon,
+    cardStealer: play.duelCards,
     influencer: play.friends,
     score: collectionPoints(cards),
     podium: play.podium,
     birdCaller: play.lured,
+    grandChelem: achievementGoals.keys
+        .where((id) => id != grandChelem)
+        .fold(0, (n, id) => n + tiersDone(id, play.collected)),
   };
   return [
     ...series,

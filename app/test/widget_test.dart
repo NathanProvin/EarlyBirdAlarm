@@ -465,23 +465,26 @@ void main() {
     expect(s.twitchReady(DateTime.now()), 5);
   });
 
-  test('Plus passes: days add up from the running end, an order counts once', () async {
-    final expired = DateTime.now().subtract(const Duration(days: 1));
-    SharedPreferences.setMockInitialValues({
-      'plusUntil': expired.millisecondsSinceEpoch,
-    });
-    final s = await Store.load();
-    expect(s.twitchPlus, isFalse); // an expired pass
-    await s.addPlus('GPA.1', 30);
-    final end = s.plusUntil;
-    expect(s.twitchPlus, isTrue);
-    expect(end.difference(DateTime.now()).inDays, inInclusiveRange(29, 30));
-    await s.addPlus('GPA.1', 30); // delivered again by Play
-    expect(s.plusUntil, end);
-    await s.addPlus('GPA.2', 365); // a year on top of the month
-    expect(s.plusUntil, end.add(const Duration(days: 365)));
-    expect(s.backup['plusUntil'], s.plusUntil.millisecondsSinceEpoch);
-  });
+  test(
+    'Plus passes: days add up from the running end, an order counts once',
+    () async {
+      final expired = DateTime.now().subtract(const Duration(days: 1));
+      SharedPreferences.setMockInitialValues({
+        'plusUntil': expired.millisecondsSinceEpoch,
+      });
+      final s = await Store.load();
+      expect(s.twitchPlus, isFalse); // an expired pass
+      await s.addPlus('GPA.1', 30);
+      final end = s.plusUntil;
+      expect(s.twitchPlus, isTrue);
+      expect(end.difference(DateTime.now()).inDays, inInclusiveRange(29, 30));
+      await s.addPlus('GPA.1', 30); // delivered again by Play
+      expect(s.plusUntil, end);
+      await s.addPlus('GPA.2', 365); // a year on top of the month
+      expect(s.plusUntil, end.add(const Duration(days: 365)));
+      expect(s.backup['plusUntil'], s.plusUntil.millisecondsSinceEpoch);
+    },
+  );
 
   test('a Training answer wins a card and counts in the streak', () async {
     SharedPreferences.setMockInitialValues({'streak': 3});
@@ -669,6 +672,11 @@ void main() {
     expect((streak().tier, streak().total), (1, 7));
     expect((await s.claim(streak()))!.rarity, 'uncommon');
     expect((streak().tier, streak().total, streak().owned), (2, 20, 8));
+    // Grand Chelem counts the achievement cards won: the two tiers just collected.
+    expect(
+      s.seriesNow.firstWhere((x) => x.id == grandChelem).owned,
+      1,
+    ); // goal 1
     expect(s.claimable(streak()), isFalse);
     for (final id in ['robin', 'redstart', 'tit', 'chaffinch']) {
       await s.answered(null, _b(id), null, true, '');
@@ -709,6 +717,11 @@ void main() {
         expect(goals[i], greaterThan(goals[i - 1]));
       }
     }
+    // Grand Chelem: 1 / 5 / 20 / 50 / 99 % of the other achievements' tiers.
+    final others = (achievementGoals.length - 1) * 5;
+    expect(achievementGoals[grandChelem]!.$2, [
+      for (final p in [1, 5, 20, 50, 99]) max(1, (others * p / 100).round()),
+    ]);
   });
 
   test('a theme from an older version falls back to Phone', () async {

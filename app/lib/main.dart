@@ -89,7 +89,7 @@ Future<void> inviteCheck() async {
 
 /// This update's notes, shown once after it (2026-12-05, user: small and sober). A new
 /// id shows the next notes.
-const releaseNotes = '1.5.0';
+const releaseNotes = '1.5.1'; // 1.5.0 never reached players: its notes stay
 
 class _ReleaseNotes extends StatelessWidget {
   const _ReleaseNotes();
@@ -104,7 +104,13 @@ class _ReleaseNotes extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final note in [l.notesCraft, l.notesRanking, l.notesChallenge])
+          for (final note in [
+            l.notesCraft,
+            l.notesRanking,
+            l.notesChallenge,
+            l.notesUi,
+            l.notesAchievements,
+          ])
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(

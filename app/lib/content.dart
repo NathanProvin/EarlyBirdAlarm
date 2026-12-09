@@ -387,8 +387,11 @@ final _keeping = <String, Future<bool>>{};
 /// fetched; false if it can't be (offline) or is already there.
 Future<bool> keepPhoto(String path) {
   if (localFile(path).existsSync()) return Future.value(false);
-  return _keeping[path] ??= download(path)
-      .whenComplete(() => _keeping.remove(path));
+  // A block body: `=> _keeping.remove(path)` returned this very future, which
+  // whenComplete then waited for, forever (friends' photos stayed grey until a rebuild).
+  return _keeping[path] ??= download(path).whenComplete(() {
+    _keeping.remove(path);
+  });
 }
 
 /// Puts the downloaded song [path] under the pile, as if just downloaded.

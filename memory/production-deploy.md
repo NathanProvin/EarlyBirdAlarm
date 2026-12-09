@@ -1,5 +1,7 @@
 # Early Bird Alarm: production deploy, step by step (1.4.1+10)
 
+> **1.5.1+12 (2026-12-09), replaces 1.5.0 (never uploaded)**: the same steps with `app-release.aab` 1.5.1+12 (version code 12), release name `1.5.1 (12)`, notes from `store-listing.md` → "What's new — 1.5.1+12". No new Firestore rules, no new data type (the Card stealer count goes in the existing cloud backup).
+
 > **1.5.0+11 (2026-12-05)**: the same steps with `app-release.aab` 1.5.0+11 (version code 11), release name `1.5.0 (11)`, notes from `store-listing.md` → "What's new — 1.5.0+11". Firestore rules for challenges and the Species ranking are already deployed. Data safety unchanged: the new notifications are local (a background check of the player's own trades and challenges), no new data type. Screenshots: still 1.4.1's (no duel or Species board shown yet).
 
 Written 2026-11-28. Play Console is in French on the user's account: the French label is given in brackets.

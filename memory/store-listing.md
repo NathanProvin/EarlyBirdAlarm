@@ -1,6 +1,6 @@
 # Early Bird Alarm — Google Play listing & declarations
 
-Ready to paste into Play Console (Iteration 4b). Keep in sync with the app. Updated 2026-11-28 (What's new 1.4.1, price line); 2026-11-27 (What's new 1.4.0); 2026-11-24 (What's new 1.3.0); 2026-11-20 (1.2: species count and new areas, card badges and missing-species map bullets, What's new 1.2.0); 2026-11-03 (store title, descriptions rewritten for conversion); before: 2026-11-01
+Ready to paste into Play Console (Iteration 4b). Keep in sync with the app. Updated 2026-12-09 (What's new 1.5.1); 2026-11-28 (What's new 1.4.1, price line); 2026-11-27 (What's new 1.4.0); 2026-11-24 (What's new 1.3.0); 2026-11-20 (1.2: species count and new areas, card badges and missing-species map bullets, What's new 1.2.0); 2026-11-03 (store title, descriptions rewritten for conversion); before: 2026-11-01
 (trading, series rewards, 4 languages, world map, search, onboarding).
 
 ## Basics
@@ -186,6 +186,43 @@ GRATIS. SIN ANUNCIOS. SIN CUENTA. SIN RASTREO.
 En español, inglés, francés y alemán.
 
 Para pajareros, amantes de la naturaleza, coleccionistas y cualquiera que esté harto de su alarma de siempre.
+
+## What's new — 1.5.1+12 (≤ 500 chars each; 1.5.0 was never published: its notes plus 1.5.1's)
+### EN
+New in 1.5
+• Challenge a friend: bet your cards, then 1v1 on bird songs. 3 lives, sudden death, the winner takes both bets
+• Trades and challenges you receive now pop up, with a notification when the app is closed
+• Rankings: a new Species board, world or friends, this month or all time
+• Won several cards? Pull them off the pile one by one
+• New achievements: 1v1, Card Stealer and Grand Slam
+• Fixed: forge duplicates, friends' photos, 3-button navigation bar
+
+### FR
+Nouveautés 1.5
+• Défie un ami : misez vos cartes, puis affrontez-vous en 1v1 sur les chants. 3 vies, mort subite, le gagnant rafle tout
+• Les échanges et défis reçus s'affichent, avec une notification quand l'appli est fermée
+• Classements : nouveau classement des espèces, monde ou amis, ce mois ou toujours
+• Plusieurs cartes gagnées ? Tire-les une par une
+• Nouveaux succès : 1v1, Voleur de cartes et Grand Chelem
+• Corrigé : doublons de la forge, photos des amis, barre à 3 boutons
+
+### DE
+Neu in 1.5
+• Fordere Freunde heraus: setzt eure Karten und tretet 1v1 bei Vogelstimmen an. 3 Leben, Sudden Death, der Sieger nimmt alles
+• Tausch- und Duellanfragen erscheinen sofort, mit Benachrichtigung bei geschlossener App
+• Ranglisten: neue Arten-Rangliste, Welt oder Freunde, Monat oder Allzeit
+• Mehrere Karten gewonnen? Zieh sie einzeln vom Stapel
+• Neue Erfolge: 1v1, Kartendieb und Grand Slam
+• Behoben: Schmiede-Duplikate, Fotos von Freunden, 3-Tasten-Leiste
+
+### ES
+Novedades 1.5
+• Reta a un amigo: apostad vuestras cartas y enfrentaos 1v1 con cantos de aves. 3 vidas, muerte súbita, el ganador se lleva todo
+• Los intercambios y retos recibidos aparecen, con notificación si la app está cerrada
+• Clasificaciones: nueva de especies, mundo o amigos, este mes o siempre
+• ¿Varias cartas ganadas? Sácalas del montón una a una
+• Nuevos logros: 1v1, Ladrón de cartas y Gran Slam
+• Corregido: duplicados en la forja, fotos de amigos, barra de 3 botones
 
 ## What's new — 1.5.0+11 (≤ 500 chars each)
 ### EN

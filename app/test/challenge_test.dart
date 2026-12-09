@@ -159,5 +159,9 @@ void main() {
     expect(owned(trader), 0);
     await s.stake(const [], const [], const [], true);
     expect((s.duelsWon, owned(duelist)), (1, 1));
+    // Card stealer counts the friend's cards won, kept in the backup.
+    await s.stake(const [], [_card('epic'), _card('rare')], const [], true, 2);
+    // (progress shows up to the current tier's goal: 1 card)
+    expect((s.duelCards, owned(cardStealer), s.backup['duelCards']), (2, 1, 2));
   });
 }

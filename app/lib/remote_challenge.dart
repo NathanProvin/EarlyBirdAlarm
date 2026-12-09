@@ -139,7 +139,13 @@ Future<List<CardData>> settle(Store store, Challenge c) async {
     switch (result) {
       case 'me':
         won = c.theirBet;
-        await store.stake(const [], [...back, ...won], const [], true);
+        await store.stake(
+          const [],
+          [...back, ...won],
+          const [],
+          true,
+          won.length,
+        );
       case 'draw':
         if (back.isNotEmpty) await store.stake(const [], back);
       default: // lost: the bet goes, if this phone never held it out

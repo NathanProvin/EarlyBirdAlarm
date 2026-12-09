@@ -1644,7 +1644,12 @@ class _CardDetailState extends State<CardDetail> {
     context: context,
     showDragHandle: true,
     builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        32 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

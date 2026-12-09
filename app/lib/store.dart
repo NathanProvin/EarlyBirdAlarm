@@ -241,6 +241,9 @@ class Store extends ChangeNotifier {
   /// Duels won against friends (the 1v1 achievement).
   int get duelsWon => _prefs.getInt('duelsWon') ?? 0;
 
+  /// Cards won in duels (the Card stealer achievement).
+  int get duelCards => _prefs.getInt('duelCards') ?? 0;
+
   /// Lures used, ever (the Bird Caller achievement).
   int get lured => _prefs.getInt('lured') ?? 0;
 
@@ -261,6 +264,7 @@ class Store extends ChangeNotifier {
     bestAlarmStreak: bestAlarmStreak,
     given: given.where((c) => !c.lost).length,
     duelsWon: duelsWon,
+    duelCards: duelCards,
     friends: friends,
     crafted: crafted,
     podium: podium,
@@ -984,15 +988,18 @@ class Store extends ChangeNotifier {
 
   /// A challenge's bet (remote_challenge.dart): [out] leaves for the escrow, [back] joins
   /// (a bet returned, cards won), [lost] goes to [given] so series progress stays (marked
-  /// lost: not a trade). [victory]: the duel was won, one more for the 1v1 achievement.
+  /// lost: not a trade). [victory]: the duel was won, one more for the 1v1 achievement;
+  /// [stolen]: the friend's cards won (Card stealer).
   Future<void> stake(
     List<CardData> out,
     List<CardData> back, [
     List<CardData> lost = const [],
     bool victory = false,
+    int stolen = 0,
   ]) async {
     final gone = {for (final c in out) c.key};
     if (victory) await _prefs.setInt('duelsWon', duelsWon + 1);
+    if (stolen > 0) await _prefs.setInt('duelCards', duelCards + stolen);
     await _saveCards([
       for (final c in cards)
         if (!gone.contains(c.key)) c,
@@ -1061,6 +1068,7 @@ class Store extends ChangeNotifier {
     'twitchBonus': twitchBonus,
     'crafted': crafted,
     'duelsWon': duelsWon,
+    'duelCards': duelCards,
     'podium': podium,
     'lured': lured,
     'plusUntil': _prefs.getInt('plusUntil') ?? 0,
@@ -1083,6 +1091,7 @@ class Store extends ChangeNotifier {
       'twitchBonus',
       'crafted',
       'duelsWon',
+      'duelCards',
       'podium',
       'lured',
       'plusUntil',

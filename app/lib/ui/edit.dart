@@ -170,9 +170,13 @@ class _EditScreenState extends State<EditScreen> {
             ],
             onChanged: (m) => setState(() => _a.backupMinutes = m!),
           ),
-          const SizedBox(height: 48),
-          FilledButton(onPressed: _save, child: Text(l.save)),
         ],
+      ),
+      // Pinned above the navigation bar (2026-12-09): at the list's end, a 3-button bar
+      // covered it on short screens, and the time wheel takes most drags.
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+        child: FilledButton(onPressed: _save, child: Text(l.save)),
       ),
     );
   }
@@ -220,9 +224,7 @@ class _TimeWheelState extends State<_TimeWheel> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final style = Theme.of(context)
-        .textTheme
-        .displayMedium
+    final style = Theme.of(context).textTheme.displayMedium
         ?.copyWith(color: scheme.onSurface);
     final loc = MaterialLocalizations.of(context);
     final h24 = MediaQuery.alwaysUse24HourFormatOf(context);

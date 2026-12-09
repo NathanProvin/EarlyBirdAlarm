@@ -1384,6 +1384,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cardStealer => 'Card stealer';
+
+  @override
+  String goalCardStealer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards won in duels',
+      one: '1 card won in duels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get grandChelem => 'Grand Slam';
+
+  @override
+  String goalGrandChelem(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count achievement cards won',
+      one: '1 achievement card won',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get duelVictory => 'Victory!';
 
   @override
@@ -1449,6 +1477,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notesChallenge =>
       'Challenge a friend: bet your cards, then 1v1 your friends!';
+
+  @override
+  String get notesUi => 'Multiple UI improvements.';
+
+  @override
+  String get notesAchievements =>
+      'New achievements: Grand Slam (complete all achievements) and Card Stealer (cards won in duels): go challenge your friends!';
 
   @override
   String get notesTry => 'Test it!';

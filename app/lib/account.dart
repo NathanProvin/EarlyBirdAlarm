@@ -270,6 +270,7 @@ Map<String, Object?> mergeBackups(
       'twitchBonus',
       'crafted',
       'duelsWon',
+      'duelCards',
       'podium',
       'lured',
       'plusUntil',

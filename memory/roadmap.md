@@ -2,6 +2,12 @@
 
 Iterative: each step ends with something that runs on a real Android device and is validated by the user. Rules and choices: `decisions.md`. Store answers: `store-listing.md`.
 
+## Status — 2026-12-09
+- **1.5.1+12 built** (validated by the user on the S22, signed bundle; replaces 1.5.0, never uploaded; the update popup shows 1.5.0's notes plus UI improvements and the new achievements): friends' card photos no longer stay grey (`keepPhoto`'s `whenComplete(() => _keeping.remove(path))` returned its own future and waited for it forever; `test/photo_test.dart`); **Card stealer** (`card-stealer`, page 1 after 1v1: 1/5/25/50/100 cards won in duels, `duelCards` in the backup) and **Grand Chelem** (`grand-chelem`, end of page 4: achievement tiers collected, 1/5/20/50/99 % of the others' 130 → 1/7/26/65/129); 3-button navigation bar: the alarm editor's Save pinned above it, the card picker's Done, Lure list and credits sheet padded by the bar.
+
+## Status — 2026-12-05
+- **1.5.0+11 built** (signed bundle, pushed at 451bca6): challenges between friends, invites popup and background notification, Species ranking, card picker search, deck reveal; see Phase 1.5.0. 1.4.1+10 was never uploaded: 1.5.0 replaces it. Next: test the background notification on two phones, then the closed track (`production-deploy.md`).
+
 ## Status — 2026-11-28
 - **1.4.1+10 built for production** (last-minute fixes on top of the unpublished 1.4.0, see Phase 1.4.1); the user's personal photos published to R2 (76 variants).
 
@@ -96,8 +102,25 @@ The production release: no risky features. Order below = build order, one releas
 - [x] Release notes in 4 languages (`store-listing.md`, covering all of 1.4), README for 1.4.1
 - [ ] Upload the 1.4.1+10 bundle to the closed track, then production
 
+## Phase 1.5.0 — challenges and friends (2026-12-04 → 05, validated by the user on the S22 and a friend's Xiaomi)
+- [x] **Challenge a friend, phase 1** (dbf870a): difficulty, minimum bet rarity, unequal bets up to 30 cards agreed like a trade, live 3-lives duel, 20 rounds then sudden death, bets in escrow, winner takes both; Firestore rules deployed
+- [x] **Invites** (7e43f50): popup in the app (`@name challenges you to a duel` / `wants to trade a card with you`, View / Later) and a phone notification when the app is closed (an alarm every 30 min, for one week after the app was last left)
+- [x] **Duel animations:** both picks revealed with You / @name badges and the right answer, breaking heart with double haptics, "Too late", a result screen (trophy / broken heart / handshake, both players' hearts, the cards won or lost)
+- [x] **1v1 achievement** (1/5/10/25/50 duels won); cards lost in a duel no longer count for Trader
+- [x] **Ranking redesign:** Points | Species tabs (✓ icon), month / all time switch, World / Friends toggle; rewards only on the monthly World Points board; `species` field in `ranks` (rules deployed)
+- [x] **Profile:** friends box outlined in the accent; flat accent buttons (Add friend, Invite, Trade, Challenge; a 3D relief tried and removed); Trade and Challenge side by side on a friend's profile and on the own profile above Bonus codes (they open a friend picker)
+- [x] **Release notes popup** (once, after the update; not for new players): 3 bullets and a centred "Test it!" that opens the profile
+- [x] **Bonus code `launchmonth`** (a Legendary): the user adds it in Firestore
+- [x] **Duel end** (6b75455): the squeezed card fixed; won cards revealed from a "Reveal the N cards" button (auto reveal removed, user)
+- [x] **Card picker** (4fbb911): species search (the Collection's lens), rarity dots, All / Spares / Selected (n); duplicates counted against the whole collection; cards bet in a challenge locked out of trades and other bets; a bet card never returned twice (a real duplication bug)
+- [x] **Deck reveal** (9e27b32, `ui/stack_reveal.dart`): several cards won (duels, trades) come as a face-down pile; the top card follows the finger, flips with its rarity's sparkles once pulled and let go, flies off on a swipe; tap = swipe; Skip; then all the cards small
+- [x] Version 1.5.0+11, signed bundle, release notes in 4 languages (`store-listing.md`)
+- [ ] Test the background notification with the app closed, on two phones
+- [ ] Upload 1.5.0+11 to the closed track, then production
+- [ ] Phase 2: lock bet cards from the Forge; unstick abandoned duels; store screenshots of a duel and the Species board
+
 ## Later
-- **Challenges between friends**: Phase 1 built 2026-12-04 (`challenge.dart`, `remote_challenge.dart`, `ui/challenge.dart`): difficulty Easy/Medium/Hard (no Expert: typed names list only the region's birds), minimum bet rarity, unequal bets up to 30 cards, 3 lives, no points, 20 rounds then sudden death, 3-2-1 after the friend's answer, 15 s silence = loss, bets in escrow from the start, lost cards kept in `given`. App open only. 2026-12-05: invites popup in the app + background notification check every 30 min (Invites.kt, invites.dart; shortcut: Firestore reads, FCM/Blaze past ~1k players with friends), duel reveal (picks stored as photo index), breaking hearts, result screen, 1v1 achievement (lost duel cards don't count for Trader), Species ranking (no rewards). Still to do: lock bet cards from trades/forge, unstick abandoned duels; background notification untested on a device.
+- **Challenges between friends** (shipped in 1.5.0, see Phase 1.5.0; this line is the design log): Phase 1 built 2026-12-04 (`challenge.dart`, `remote_challenge.dart`, `ui/challenge.dart`): difficulty Easy/Medium/Hard (no Expert: typed names list only the region's birds), minimum bet rarity, unequal bets up to 30 cards, 3 lives, no points, 20 rounds then sudden death, 3-2-1 after the friend's answer, 15 s silence = loss, bets in escrow from the start, lost cards kept in `given`. App open only. 2026-12-05: invites popup in the app + background notification check every 30 min (Invites.kt, invites.dart; shortcut: Firestore reads, FCM/Blaze past ~1k players with friends), duel reveal (picks stored as photo index), breaking hearts, result screen, 1v1 achievement (lost duel cards don't count for Trader), Species ranking (no rewards). Bets locked from trades (4fbb911). Still to do: lock bet cards from the Forge, unstick abandoned duels; background notification untested on a device. A draw needs all 20 sudden-death rounds tied too: left as is.
 - [x] **Achievements balance** (user, 2026-11-24): done the same day, see decisions.md "Achievements and series".
 - **Region UI:** rework the picker, names and collection views (the 2° grid stays).
 - **iOS:** AlarmKit (iOS 26+; check custom sounds), Sign in with Apple, StoreKit products; remote trades and backup already cross-platform. $99 / year, cloud Mac builds, a real iPhone.

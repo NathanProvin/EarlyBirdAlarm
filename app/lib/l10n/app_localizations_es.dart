@@ -1388,6 +1388,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get cardStealer => 'Ladrón de cartas';
+
+  @override
+  String goalCardStealer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartas ganadas en duelos',
+      one: '1 carta ganada en duelos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get grandChelem => 'Gran Slam';
+
+  @override
+  String goalGrandChelem(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartas ganadas con logros',
+      one: '1 carta ganada con logros',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get duelVictory => '¡Victoria!';
 
   @override
@@ -1454,6 +1482,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notesChallenge =>
       'Reta a un amigo: apuesta tus cartas y enfréntate 1v1.';
+
+  @override
+  String get notesUi => 'Varias mejoras de la interfaz.';
+
+  @override
+  String get notesAchievements =>
+      'Nuevos logros: Gran Slam (completa todos los logros) y Ladrón de cartas (cartas ganadas en duelos): ¡reta a tus amigos!';
 
   @override
   String get notesTry => '¡Pruébalo!';
