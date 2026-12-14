@@ -93,6 +93,7 @@ Nothing to change in Firestore: the rules are the same for both phones, and an A
    2. https://developer.apple.com/account → **Profiles** [Profils] → **+** → **App Store Connect** (under Distribution) → App ID `com.nathanprovin.earlybird` → the certificate Codemagic just made (Apple Distribution, today's date) → name `Early Bird App Store` → Generate. No need to download it.
    3. Back in Codemagic → Code signing identities → **iOS provisioning profiles** → **Fetch profiles** → tick `Early Bird App Store` → reference name `earlybird_app_store` → Download selected.
    - If you add a capability to the App ID later (step 4.1), the profile becomes "Invalid": open it in the Apple portal → Edit → Save, then Fetch it again in Codemagic.
+4b. **Firebase config (once):** `app/lib/firebase_options.dart` stays off the public repo. The app in Codemagic → **Environment variables** → Add: name `FIREBASE_OPTIONS`, value = the file's base64 (I prepare it), group `firebase`, **Secure** ticked → Add. If the Firebase values change, replace it.
 5. To build: the app in Codemagic → **Start new build** → branch `main` → workflow **iOS TestFlight** → Start. It takes 15–25 minutes. When green, the build appears in App Store Connect → the app → **TestFlight** after another 10–30 minutes ("Processing").
 6. **A red build**: open the failed step, scroll to the first red line, copy the 30 lines around it and send them to me. I fix, push, you start again.
 

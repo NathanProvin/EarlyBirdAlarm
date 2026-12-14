@@ -9,12 +9,16 @@ workflows:
     integrations:
       app_store_connect: Early Bird ASC
     environment:
+      groups:
+        - firebase # FIREBASE_OPTIONS: app/lib/firebase_options.dart in base64 (git-ignored, public repo)
       flutter: 3.47.8 # the same as .tools/flutter
       xcode: latest # Apple requires the iOS 26 SDK; AlarmKit needs it too
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.nathanprovin.earlybird
     scripts:
+      - name: Firebase options
+        script: echo "$FIREBASE_OPTIONS" | base64 --decode > lib/firebase_options.dart
       - name: Packages (the locked versions, as for Android)
         script: flutter pub get --enforce-lockfile
       - name: Tests
