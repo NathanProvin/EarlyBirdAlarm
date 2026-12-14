@@ -1529,4 +1529,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stackAll => 'Balaie-la pour voir toutes tes cartes';
+
+  @override
+  String get wakeAlarms => 'Alarmes autorisées';
+
+  @override
+  String get signInApple => 'Se connecter avec Apple';
+
+  @override
+  String get accountPitchApple =>
+      'Connectez-vous pour garder votre collection sur tous vos téléphones.';
+
+  @override
+  String get restorePurchases => 'Restaurer les achats';
+
+  @override
+  String get paymentsApple => 'Paiement par l\'App Store.';
+
+  @override
+  String get tipsPaymentsApple =>
+      'Paiement par l\'App Store. Rien ne change dans le jeu.';
+
+  @override
+  String get shareTaglineApple =>
+      'Le réveil des ornithos · Gratuit sur l\'App Store';
 }

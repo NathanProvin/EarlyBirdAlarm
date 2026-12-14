@@ -1523,4 +1523,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stackAll => 'Deslízala para ver todas tus cartas';
+
+  @override
+  String get wakeAlarms => 'Alarmas permitidas';
+
+  @override
+  String get signInApple => 'Iniciar sesión con Apple';
+
+  @override
+  String get accountPitchApple =>
+      'Inicia sesión para conservar tu colección en todos tus móviles.';
+
+  @override
+  String get restorePurchases => 'Restaurar compras';
+
+  @override
+  String get paymentsApple => 'Pago con el App Store.';
+
+  @override
+  String get tipsPaymentsApple =>
+      'Pago con el App Store. Nada cambia en el juego.';
+
+  @override
+  String get shareTaglineApple =>
+      'El despertador de los pajareros · Gratis en el App Store';
 }

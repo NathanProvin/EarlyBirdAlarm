@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import 'ios_alarms.dart' show iOS;
 import 'l10n/app_localizations.dart';
 import 'main.dart';
 
@@ -55,7 +56,8 @@ Future<void> initPurchases() async {
   try {
     if (!await InAppPurchase.instance.isAvailable()) return;
     InAppPurchase.instance.purchaseStream.listen(_handle, onError: (_) {});
-    await InAppPurchase.instance.restorePurchases();
+    // iOS: only from the Plus sheet's button (a restore may ask for the Apple password).
+    if (!iOS) await InAppPurchase.instance.restorePurchases();
   } on Exception {
     // No Play Store on this phone: no purchases, everything else works.
   }
@@ -69,7 +71,10 @@ Future<void> _handle(List<PurchaseDetails> purchases) async {
     if (ok && p.productID == twitchPlusId) {
       store.twitchPlus = true;
       if (p.status == PurchaseStatus.purchased) _thanks(plus: true);
-    } else if (plusPasses[p.productID] case final days? when ok) {
+    } else if (plusPasses[p.productID] case final days?
+        // iOS: a restored pass (a non-renewing subscription) is an old order whose days
+        // were counted when bought, maybe under another id: never added again.
+        when ok && !(iOS && p.status == PurchaseStatus.restored)) {
       // A pass not consumed yet comes back as restored: counted once by its order.
       await store.addPlus(
         p.purchaseID ?? p.transactionDate ?? p.productID,
@@ -82,6 +87,15 @@ Future<void> _handle(List<PurchaseDetails> purchases) async {
     if (p.pendingCompletePurchase) {
       await InAppPurchase.instance.completePurchase(p);
     }
+  }
+}
+
+/// The Plus sheet's "Restore purchases" (iOS): the Eagle comes back through [_handle].
+Future<void> restorePurchases() async {
+  try {
+    await InAppPurchase.instance.restorePurchases();
+  } on Exception {
+    // No App Store account or offline: nothing to restore now.
   }
 }
 

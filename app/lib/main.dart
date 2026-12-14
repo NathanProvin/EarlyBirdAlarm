@@ -13,6 +13,7 @@ import 'content.dart';
 import 'firebase_options.dart';
 import 'frame_log.dart';
 import 'invites.dart';
+import 'ios_alarms.dart';
 import 'l10n/app_localizations.dart';
 import 'purchases.dart';
 import 'reminders.dart';
@@ -388,6 +389,15 @@ class _HomeScreenState extends State<HomeScreen> {
           )
           .then((_) => _ringingId = null);
     });
+    if (iOS) {
+      // "Guess the bird" on AlarmKit's alert: now if the app was closed, or pushed later.
+      Future<void> opened() async {
+        if (await kitOpened() case final id?) await store.ringOpened(id);
+      }
+
+      onKitOpened(opened);
+      unawaited(opened());
+    }
   }
 
   void _edit([AlarmData? alarm]) => Navigator.of(context)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../ios_alarms.dart' show iOS;
 import '../l10n/app_localizations.dart';
 
 const _wake = MethodChannel('early_bird/wake'); // MainActivity
@@ -70,7 +71,7 @@ class _AlarmPermissionsState extends State<AlarmPermissions>
         ),
         _Row(l.wakeNotifications, _notifications, _fixNotifications),
         _Row(
-          l.wakeFullScreen,
+          iOS ? l.wakeAlarms : l.wakeFullScreen, // iOS: AlarmKit's permission
           _fullScreen,
           () => _wake.invokeMethod<void>('fixFullScreen'),
         ),

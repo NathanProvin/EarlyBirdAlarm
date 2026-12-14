@@ -473,5 +473,12 @@
   "viewSelected": "Selected",
   "stackReveal": "Pull the card to reveal it",
   "stackNext": "Swipe it away for the next card",
-  "stackAll": "Swipe it away to see all your cards"
+  "stackAll": "Swipe it away to see all your cards",
+  "wakeAlarms": "Alarms allowed",
+  "signInApple": "Sign in with Apple",
+  "accountPitchApple": "Sign in to keep your collection on every phone.",
+  "restorePurchases": "Restore purchases",
+  "paymentsApple": "Payments by the App Store.",
+  "tipsPaymentsApple": "Payments by the App Store. Nothing changes in the game.",
+  "shareTaglineApple": "The birders’ alarm · Free on the App Store"
 }

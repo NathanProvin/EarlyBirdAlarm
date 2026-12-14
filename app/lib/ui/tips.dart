@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../ios_alarms.dart' show iOS;
 import '../l10n/app_localizations.dart';
 import '../purchases.dart';
 
@@ -49,6 +50,8 @@ class _TipsScreenState extends State<TipsScreen> {
               Text(
                 snap.connectionState == ConnectionState.done && found.isEmpty
                     ? l.purchasesUnavailable
+                    : iOS
+                    ? l.tipsPaymentsApple
                     : l.tipsPayments,
                 style: text.bodySmall,
               ),

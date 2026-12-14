@@ -1527,4 +1527,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stackAll => 'Wisch sie weg, um alle Karten zu sehen';
+
+  @override
+  String get wakeAlarms => 'Wecker erlaubt';
+
+  @override
+  String get signInApple => 'Mit Apple anmelden';
+
+  @override
+  String get accountPitchApple =>
+      'Melde dich an, um deine Sammlung auf jedem Handy zu behalten.';
+
+  @override
+  String get restorePurchases => 'Käufe wiederherstellen';
+
+  @override
+  String get paymentsApple => 'Bezahlung über den App Store.';
+
+  @override
+  String get tipsPaymentsApple =>
+      'Bezahlung über den App Store. Im Spiel ändert sich nichts.';
+
+  @override
+  String get shareTaglineApple =>
+      'Der Wecker für Vogelfreunde · Gratis im App Store';
 }

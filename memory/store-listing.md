@@ -474,3 +474,105 @@ Taken on the S22, status bar painted over with the app background. 1, 2 and 7 ke
 6. `6-achievements.png`: achievements page 1 (Collector IV, Local expert IV, Twitcher III…).
 7. `7-map.png`: the missing-species map (Plus) over Iberia and North Africa, legend at the top.
 8. `8-alarm.png`: a new alarm, the time wheels, Monday–Friday selected.
+
+---
+# App Store (iPhone) listing — 2026-12-09
+French first, for the user's review (release-texts rule); EN / DE / ES follow once the French is validated. Pasted into App Store Connect (`ios-deploy.md` sections 10–12). Apple forbids mentioning Android or Google Play anywhere in the listing (rule 2.3.10), and the screenshots must come from the iPhone.
+
+## Name (≤ 30) and subtitle (≤ 30)
+- **Name FR:** Early Bird : réveil oiseaux
+- **Subtitle FR:** Un chant, un oiseau, une carte
+- Name EN (default, also the Play title): Early Bird: Bird Song Alarm
+
+## Keywords FR (≤ 100 characters, commas, no spaces; words already in the name or subtitle add nothing)
+chant,alarme,ornithologie,ornitho,nature,collection,quiz,cartes,espèces,cris,écoute,birdwatching
+
+## Promotional text FR (≤ 170, can change without a review)
+Nouveau sur iPhone ! Chaque matin, le chant d'un vrai oiseau de ta région te réveille : devine-le et ajoute sa carte à ta collection.
+
+## Description FR (≤ 4000; the Play text, adapted to the iPhone alarm)
+Ton alarme chante. Devine l'oiseau. Gagne sa carte.
+Chaque matin, un oiseau te réveille : devine-le et remporte sa carte. Combien d'espèces collecteras-tu ?
+
+FONCTIONNEMENT
+1. Règle l'alarme. Elle sonne avec le chant d'un vrai oiseau, observé ce mois-ci dans ta région, d'après des données de terrain.
+2. À l'heure, touche « Devinez l'oiseau » et trouve qui chante.
+3. Bonne réponse ? Tu gagnes sa carte. Raté ? Retiens son chant pour la prochaine fois !
+En quelques semaines, les chants des oiseaux de ta région n'auront plus de secrets pour toi.
+
+COLLECTER
+• Plus de 2 600 espèces d'Europe, d'Amérique du Nord, du Mexique et d'Amérique centrale, d'Afrique du Nord et du Moyen-Orient, d'Australie et de Nouvelle-Zélande, avec leurs vrais chants et cris et leurs vraies stats : poids, envergure, longueur, distance de migration
+• Sur chaque carte : le groupe de l'oiseau, son habitat, son régime et la photo que tu as trouvée
+• 5 raretés de cartes, de Commune à Légendaire
+• Des séries à compléter et des succès, chacun récompensé par une carte de rareté garantie
+• Zone Cocheur : un booster gratuit toutes les 15 min pour t'entraîner
+• Early Bird Plus : la carte des espèces qui te manquent encore, case par case
+
+JOUER ENTRE AMIS
+• Une Légendaire ? Partage-la avec tes amis
+• Échange des cartes avec tes amis, où qu'ils soient, sur iPhone comme sur les autres téléphones
+• Défie un ami en duel de chants et remporte ses cartes
+• Classement mondial du mois
+
+S'ENTRAÎNER
+• Facile, Moyen, Difficile : des chants d'oiseaux communs aux cris d'espèces rares
+• Expert : sans photos, juste le nom de l'oiseau
+• Un lien direct de chaque espèce collectionnée vers sa page Wikipédia
+
+UN VRAI RÉVEIL
+• Plusieurs alarmes, jours de répétition, rappel
+• Sonne même app fermée, écran verrouillé ou en mode silencieux, grâce au système d'alarmes de l'iPhone
+• Un coq de secours si l'oiseau n'a pas été deviné
+• Fonctionne hors ligne une fois ta région téléchargée
+
+GRATUIT. SANS PUB. SANS COMPTE OBLIGATOIRE. SANS PISTAGE.
+
+En français, anglais, allemand et espagnol. Nécessite iOS 26 ou plus récent.
+
+Pour les ornithos, les amoureux de la nature, les collectionneurs et tous ceux qui en ont assez de leur réveil habituel.
+
+## URLs
+- Support: https://cdn.earlybirdalarm.app/support.html (`site-static/support.html`, published with the catalog: `py pipeline/build.py publish`)
+- Privacy policy: https://cdn.earlybirdalarm.app/privacy.html (FR: privacy-fr.html; an "On iPhone" section added 2026-12-09)
+- Marketing (optional): none
+
+## App Store — in-app purchases (display name ≤ 30, description ≤ 45), FR
+| Product | Display name | Description |
+|---|---|---|
+| `tip_espresso` | Un expresso | Un merci au développeur. Ne débloque rien. |
+| `tip_cappuccino` | Un cappuccino | Un merci au développeur. Ne débloque rien. |
+| `tip_breakfast` | Un petit-déjeuner | Un merci au développeur. Ne débloque rien. |
+| `tip_binoculars` | Des jumelles stabilisées | Un merci au développeur. Ne débloque rien. |
+| `twitch_plus` | Early Bird Plus Aigle | Early Bird Plus à vie, en un seul achat. |
+| `plus_month` | Early Bird Plus Pigeon | Early Bird Plus pendant 1 mois. |
+| `plus_year` | Early Bird Plus Canard | Early Bird Plus pendant 6 mois. |
+Review note for each Plus product (EN, for Apple): "Unlocks Early Bird Plus: boosters every minute, the missing-species map, card crafting and the Lure. One-off purchase, nothing renews (Pigeon: 30 days, Duck: 6 months, Eagle: for life). In the app: Training tab (bottom left of the bar), the "⚡ Early Bird Plus" button under the boosters; Restore purchases is at the bottom of that sheet." Tips: "A tip to thank the developer; unlocks nothing. Settings → Support the developer."
+
+## App Store — App Privacy (App Store Connect → App Privacy; from the Play Data safety answers)
+- **Data collection:** Yes.
+- **Contact Info → Name:** collected (Sign in with Apple or Google only), **App Functionality**, linked to the user, not used for tracking.
+- **Contact Info → Email Address:** collected (signing in with Apple, Google or an email), **App Functionality**, linked, no tracking.
+- **Identifiers → User ID:** collected (the Firebase account id, automatic), **App Functionality**, linked, no tracking.
+- **User Content → Gameplay Content:** collected (the card collection, @name, trades and duels in the cloud backup), **App Functionality**, linked, no tracking.
+- **User Content → Other User Content:** the @name and avatar visible to other players: same answers (or leave it under Gameplay Content).
+- **Location → Coarse Location:** **not collected** (used on the phone only, to pick the region; never sent).
+- **Purchases:** not collected by the app (Apple processes them; the app only unlocks Plus on the phone).
+- **Diagnostics, Usage Data, Identifiers → Device ID, Advertising:** not collected (no analytics, no crash reporting, no ads).
+- **Tracking:** No.
+
+## App Store — age rating (App Store Connect → Age Rating)
+- Violence, sexual content, profanity, horror, drugs, alcohol, medical: **None**.
+- Gambling / simulated gambling: **No** (boosters are free and timed; nothing random is sold; Plus is a fixed unlock).
+- Contests: **No** (the monthly ranking rewards an in-game card, not a prize).
+- User-generated content: **Yes** (@names and avatars cut from cards, trades, duels between friends); moderation: banned-words filter, Block and Report on every profile, names removed by hand.
+- Messaging / chat: **No**. Unrestricted web access: **No** (Wikipedia opens in the browser).
+- Advertising: **No**. Parental controls / age assurance: none.
+- Expected result: **9+** or **13+** (accept Apple's result).
+
+## App Store — review notes (EN, for App Review)
+Early Bird is an alarm clock: each alarm rings with the song of a real bird from the user's region; the user guesses the bird to win its collectible card.
+How to test the alarm (2 minutes): open the app → choose a region (e.g. "Use my location", or tap any place on the map, then Confirm) → Alarms tab → + → set a time 2 minutes ahead → Save, and allow alarms when asked. Lock the phone. At the alarm time, iOS shows the alarm with the bird song: tap "Guess the bird!" to open the quiz, then pick one of the 4 photos. "Stop" ends the alarm without a card; a backup rooster alarm rings 3 minutes later unless the bird was guessed (it can be turned off in the alarm's settings).
+Alarms use AlarmKit (iOS 26). The app uses no background audio. The "fetch" background mode is only declared for a library's app-refresh task.
+In-app purchases: Training tab (bottom left of the bar) → the "⚡ Early Bird Plus" button under the boosters. "Restore purchases" is at the bottom of the Plus sheet. Tips: Settings → Support. Nothing random is sold; boosters are free.
+Accounts are optional (an anonymous account backs up the collection). Sign in with Apple, Google or an email on the profile page (person icon at the top). Account deletion: profile page → Delete account.
+Demo account with a friend, cards and a pending trade, to see trades and duels: email DEMO_EMAIL, password DEMO_PASSWORD (to be created before submission).

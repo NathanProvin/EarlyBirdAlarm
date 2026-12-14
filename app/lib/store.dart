@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'birds.dart';
 import 'cards.dart';
 import 'content.dart';
+import 'ios_alarms.dart';
 import 'series.dart';
 import 'ui/theme.dart';
 
@@ -530,9 +531,9 @@ class Store extends ChangeNotifier {
   /// booster opened at launch can't take an alarm's card (2026-11-11).
   Future<void> loadHeld() async {
     try {
-      for (final a in await Alarm.getAlarms()) {
-        if (_songOf(a.payload) case final song?) _held[a.id] = song;
-        if (_birdOf(a.payload) case final bird?) _heldBird[a.id] = bird;
+      for (final (id, payload) in await _scheduled()) {
+        if (_songOf(payload) case final song?) _held[id] = song;
+        if (_birdOf(payload) case final bird?) _heldBird[id] = bird;
       }
     } on Object catch (e) {
       debugPrint('alarms: $e');
@@ -540,13 +541,16 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> healAlarms() async {
-    final scheduled = {for (final a in await Alarm.getAlarms()) a.id};
+    final scheduled = {for (final (id, _) in await _scheduled()) id};
     final title = _prefs.getString('notificationTitle') ?? 'Guess the bird!';
     for (final a in alarms.where(
       (a) =>
           a.enabled &&
           (!scheduled.contains(a.id) ||
-              (a.backupMinutes > 0 && !scheduled.contains(backupId(a.id)))),
+              // iOS: AlarmKit keeps the backup with its alarm (no separate record).
+              (!iOS &&
+                  a.backupMinutes > 0 &&
+                  !scheduled.contains(backupId(a.id)))),
     )) {
       await save(a, title);
     }
@@ -568,7 +572,7 @@ class Store extends ChangeNotifier {
     if (r == null) return;
     // Songs of scheduled alarms must stay on the phone through the clean-up.
     final scheduled = {
-      for (final a in await Alarm.getAlarms()) ?_songOf(a.payload),
+      for (final (_, payload) in await _scheduled()) ?_songOf(payload),
     };
     if (await syncRegion(
       r,
@@ -585,6 +589,31 @@ class Store extends ChangeNotifier {
     }
     _prepareQuizzes();
   }
+
+  /// The alarms scheduled ahead, (id, payload): the plugin's on Android; on iOS, AlarmKit's
+  /// as recorded in [_kitAlarms] (a one-time alarm whose time has passed no longer counts,
+  /// so healAlarms sets it again after a Stop on the system alert).
+  Future<List<(int, String?)>> _scheduled() async {
+    if (!iOS) {
+      return [for (final a in await Alarm.getAlarms()) (a.id, a.payload)];
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return [
+      for (final MapEntry(:key, :value) in _kitAlarms.entries)
+        if (value['repeat'] == true || (value['at'] as int) > now)
+          (int.parse(key), value['payload'] as String?),
+    ];
+  }
+
+  /// iOS: the AlarmKit alarms set, by id: {payload, at (ms), repeat}.
+  Map<String, Map<String, dynamic>> get _kitAlarms => (jsonDecode(
+    _prefs.getString('kitAlarms') ?? '{}',
+  ) as Map<String, dynamic>).cast<String, Map<String, dynamic>>();
+  Future<void> _setKitAlarm(int id, Map<String, dynamic>? value) =>
+      _prefs.setString(
+        'kitAlarms',
+        jsonEncode({..._kitAlarms..remove('$id'), '$id': ?value}),
+      );
 
   /// The song file an alarm will play, from its payload {"bird", "rec"} (null if older).
   static String? _songOf(String? payload) => _field(payload, 'rec');
@@ -620,13 +649,16 @@ class Store extends ChangeNotifier {
   }
 
   /// Sets alarm [a] to ring at [at] with [birdId]'s recording [recFile], and its backup.
+  /// [once]: a snooze rings once even for an alarm with days (iOS: not AlarmKit's weekly
+  /// repeat).
   Future<void> _schedule(
     AlarmData a,
     DateTime at,
     String birdId,
     String recFile,
-    String notificationTitle,
-  ) async {
+    String notificationTitle, {
+    bool once = false,
+  }) async {
     _held[a.id] = recFile;
     _heldBird[a.id] = birdId;
     final payload = jsonEncode({'bird': birdId, 'rec': recFile});
@@ -637,29 +669,41 @@ class Store extends ChangeNotifier {
       icon: 'ic_notification', // white logo, res/drawable-*dpi
       iconColor: coral,
     );
-    await Alarm.set(
-      alarmSettings: AlarmSettings(
+    if (iOS && !ringsNow(at, DateTime.now())) {
+      final repeat = !once && a.days.isNotEmpty;
+      await kitSchedule(
         id: a.id,
-        dateTime: at,
-        assetAudioPath: phonePath(recFile),
-        payload: payload,
-        // The phone's alarm volume goes to the maximum while it rings (put back after):
-        // a low alarm volume once let the user sleep through. The song fades up from
-        // silence (the plugin interpolates linearly between steps), so the start is gentle.
-        volumeSettings: VolumeSettings.staircaseFade(
-          volume: 1,
-          fadeSteps: [
-            VolumeFadeStep(Duration.zero, 0),
-            VolumeFadeStep(ringFade, 1),
-          ],
-        ),
-        // The plugin's vibration starts at once: RingScreen starts one at ringVibrate.
-        vibrate: false,
-        notificationSettings: notification,
-      ),
-    );
+        at: at,
+        hour: a.hour,
+        minute: a.minute,
+        weekdays: repeat ? kitWeekdays(a.days) : const [],
+        sound: phonePath(recFile),
+        title: notification.body,
+        guess: notificationTitle,
+      );
+      await _setKitAlarm(a.id, {
+        'payload': payload,
+        'at': at.millisecondsSinceEpoch,
+        'repeat': repeat,
+      });
+    } else {
+      await _ringInApp(a, at, recFile, payload, notification);
+    }
     if (a.backupMinutes == 0) {
-      await Alarm.stop(backupId(a.id));
+      await (iOS ? kitCancel(backupId(a.id)) : Alarm.stop(backupId(a.id)));
+      return;
+    }
+    if (iOS) {
+      // The rooster, if the bird wasn't guessed (Stop on the alert, or the app left).
+      await kitSchedule(
+        id: backupId(a.id),
+        at: at.add(Duration(minutes: a.backupMinutes)),
+        hour: a.hour,
+        minute: a.minute,
+        sound: roosterAsset,
+        title: notification.body,
+        guess: notificationTitle,
+      );
       return;
     }
     // The backup: a rooster at full volume over the bird, the volume buttons locked.
@@ -680,12 +724,75 @@ class Store extends ChangeNotifier {
     );
   }
 
+  /// The plugin's ring: every alarm on Android; on iOS only one due now, in the open app.
+  Future<void> _ringInApp(
+    AlarmData a,
+    DateTime at,
+    String recFile,
+    String payload,
+    NotificationSettings notification,
+  ) async {
+    final path = phonePath(recFile);
+    await Alarm.set(
+      alarmSettings: AlarmSettings(
+        id: a.id,
+        dateTime: at,
+        // iOS: the plugin reads a downloaded file relative to Documents (content/…).
+        assetAudioPath: iOS && path != null && !path.startsWith('assets/')
+            ? 'content/$recFile'
+            : path,
+        payload: payload,
+        // The phone's alarm volume goes to the maximum while it rings (put back after):
+        // a low alarm volume once let the user sleep through. The song fades up from
+        // silence (the plugin interpolates linearly between steps), so the start is gentle.
+        // iOS: AlarmKit already woke the player, who tapped "Guess the bird": no fade.
+        volumeSettings: iOS
+            ? const VolumeSettings.fixed(volume: 1)
+            : VolumeSettings.staircaseFade(
+                volume: 1,
+                fadeSteps: [
+                  VolumeFadeStep(Duration.zero, 0),
+                  VolumeFadeStep(ringFade, 1),
+                ],
+              ),
+        // The plugin's vibration starts at once: RingScreen starts one at ringVibrate.
+        vibrate: false,
+        notificationSettings: notification,
+        // iOS: no silent audio to keep the app alive, no "app killed" warning: AlarmKit
+        // rings the scheduled alarms.
+        warningNotificationOnKill: !iOS,
+        iOSBackgroundAudio: !iOS,
+      ),
+    );
+  }
+
+  /// iOS: "Guess the bird" was tapped on AlarmKit's alert of alarm [id] (or its rooster):
+  /// the same bird rings now in the app, which opens RingScreen (Alarm.ringing).
+  Future<void> ringOpened(int id) async {
+    final a = byId(mainIdOf(id));
+    final payload = _kitAlarms['${mainIdOf(id)}']?['payload'] as String?;
+    final (bird, rec) = (_birdOf(payload), _songOf(payload));
+    if (a == null || bird == null || rec == null) return;
+    await _schedule(
+      a,
+      DateTime.now(),
+      bird,
+      rec,
+      _prefs.getString('notificationTitle') ?? 'Guess the bird!',
+    );
+  }
+
   /// Stops alarm [id] (or the one a backup id belongs to) and its backup.
   Future<void> stopRing(int id) async {
     _held.remove(mainIdOf(id));
     _heldBird.remove(mainIdOf(id));
     await Alarm.stop(mainIdOf(id));
     await Alarm.stop(backupId(mainIdOf(id)));
+    if (iOS) {
+      await kitCancel(mainIdOf(id));
+      await kitCancel(backupId(mainIdOf(id)));
+      await _setKitAlarm(mainIdOf(id), null);
+    }
   }
 
   /// Snooze: the ringing alarm and its backup ring again after its snooze time, with
@@ -708,6 +815,7 @@ class Store extends ChangeNotifier {
       song['bird'] as String,
       song['rec'] as String,
       _prefs.getString('notificationTitle') ?? 'Guess the bird!',
+      once: true,
     );
   }
 

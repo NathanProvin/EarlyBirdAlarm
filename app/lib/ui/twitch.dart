@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../ios_alarms.dart' show iOS;
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../purchases.dart';
@@ -338,11 +339,7 @@ class PlusSheet extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(top: 8),
             child: main
-                ? FilledButton(
-                    style: style,
-                    onPressed: onPressed,
-                    child: label,
-                  )
+                ? FilledButton(style: style, onPressed: onPressed, child: label)
                 : FilledButton.tonal(
                     style: style,
                     onPressed: onPressed,
@@ -350,6 +347,7 @@ class PlusSheet extends StatelessWidget {
                   ),
           );
         }
+
         return Padding(
           padding: EdgeInsets.fromLTRB(
             24,
@@ -378,10 +376,18 @@ class PlusSheet extends StatelessWidget {
               Text(
                 snap.connectionState == ConnectionState.done && plus == null
                     ? l.purchasesUnavailable
+                    : iOS
+                    ? l.paymentsApple
                     : l.paymentsGoogle,
                 style: text.bodySmall,
                 textAlign: TextAlign.center,
               ),
+              // App Store rule: a way to get a bought Eagle back (Android restores at launch).
+              if (iOS)
+                TextButton(
+                  onPressed: restorePurchases,
+                  child: Text(l.restorePurchases),
+                ),
             ],
           ),
         );

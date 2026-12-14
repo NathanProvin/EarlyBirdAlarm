@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Bird Alarm</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 3rem auto; padding: 0 1rem;
+         line-height: 1.55; background: #F6F1EA; color: #1C1B1A; text-align: center; }
+  a { display: block; margin: 1rem 0; padding: .9rem; border-radius: 12px; background: #1C1B1A;
+      color: #F6F1EA; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Early Bird Alarm</h1>
+<p>Wake up to a wild bird's song, guess it, collect its card.</p>
+<a id="apple" href="#">App Store (iPhone)</a>
+<a id="play" href="#">Google Play (Android)</a>
+<script>
+  // The app's invite link (ui/share.dart playLink): each friend lands on their own store; Google
+  // Play keeps the referrer (who invited, read by the Android app for the welcome card).
+  // APPSTORE_ID: the app's Apple ID in App Store Connect (memory/ios-deploy.md step 5.1).
+  var apple = "https://apps.apple.com/app/id6847262245";
+  var q = new URLSearchParams(location.search);
+  var play = "https://play.google.com/store/apps/details?id=com.nathanprovin.earlybird" +
+    (q.get("referrer") ? "&referrer=" + encodeURIComponent(q.get("referrer")) : "");
+  document.getElementById("apple").href = apple;
+  document.getElementById("play").href = play;
+  var ua = navigator.userAgent;
+  var iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (iOS) location.replace(apple);
+  else if (/Android/.test(ua)) location.replace(play);
+</script>
+</body>
+</html>

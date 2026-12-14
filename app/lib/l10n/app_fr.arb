@@ -406,5 +406,12 @@
   "viewSelected": "Choisies",
   "stackReveal": "Tire la carte pour la révéler",
   "stackNext": "Balaie-la pour la carte suivante",
-  "stackAll": "Balaie-la pour voir toutes tes cartes"
+  "stackAll": "Balaie-la pour voir toutes tes cartes",
+  "wakeAlarms": "Alarmes autorisées",
+  "signInApple": "Se connecter avec Apple",
+  "accountPitchApple": "Connectez-vous pour garder votre collection sur tous vos téléphones.",
+  "restorePurchases": "Restaurer les achats",
+  "paymentsApple": "Paiement par l'App Store.",
+  "tipsPaymentsApple": "Paiement par l'App Store. Rien ne change dans le jeu.",
+  "shareTaglineApple": "Le réveil des ornithos · Gratuit sur l'App Store"
 }

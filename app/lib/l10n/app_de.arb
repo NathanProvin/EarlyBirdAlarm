@@ -406,5 +406,12 @@
   "viewSelected": "Gewählt",
   "stackReveal": "Zieh die Karte, um sie aufzudecken",
   "stackNext": "Wisch sie weg für die nächste Karte",
-  "stackAll": "Wisch sie weg, um alle Karten zu sehen"
+  "stackAll": "Wisch sie weg, um alle Karten zu sehen",
+  "wakeAlarms": "Wecker erlaubt",
+  "signInApple": "Mit Apple anmelden",
+  "accountPitchApple": "Melde dich an, um deine Sammlung auf jedem Handy zu behalten.",
+  "restorePurchases": "Käufe wiederherstellen",
+  "paymentsApple": "Bezahlung über den App Store.",
+  "tipsPaymentsApple": "Bezahlung über den App Store. Im Spiel ändert sich nichts.",
+  "shareTaglineApple": "Der Wecker für Vogelfreunde · Gratis im App Store"
 }

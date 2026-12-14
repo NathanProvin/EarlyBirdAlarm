@@ -1518,4 +1518,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stackAll => 'Swipe it away to see all your cards';
+
+  @override
+  String get wakeAlarms => 'Alarms allowed';
+
+  @override
+  String get signInApple => 'Sign in with Apple';
+
+  @override
+  String get accountPitchApple =>
+      'Sign in to keep your collection on every phone.';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get paymentsApple => 'Payments by the App Store.';
+
+  @override
+  String get tipsPaymentsApple =>
+      'Payments by the App Store. Nothing changes in the game.';
+
+  @override
+  String get shareTaglineApple => 'The birders’ alarm · Free on the App Store';
 }

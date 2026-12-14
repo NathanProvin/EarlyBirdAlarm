@@ -406,5 +406,12 @@
   "viewSelected": "Elegidas",
   "stackReveal": "Arrastra la carta para revelarla",
   "stackNext": "Deslízala para ver la siguiente",
-  "stackAll": "Deslízala para ver todas tus cartas"
+  "stackAll": "Deslízala para ver todas tus cartas",
+  "wakeAlarms": "Alarmas permitidas",
+  "signInApple": "Iniciar sesión con Apple",
+  "accountPitchApple": "Inicia sesión para conservar tu colección en todos tus móviles.",
+  "restorePurchases": "Restaurar compras",
+  "paymentsApple": "Pago con el App Store.",
+  "tipsPaymentsApple": "Pago con el App Store. Nada cambia en el juego.",
+  "shareTaglineApple": "El despertador de los pajareros · Gratis en el App Store"
 }

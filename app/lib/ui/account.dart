@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../account.dart';
+import '../ios_alarms.dart' show iOS;
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import 'profile.dart';
@@ -282,8 +283,26 @@ class _AccountPanelState extends State<AccountPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.accountPitch, textAlign: TextAlign.center),
+              Text(
+                iOS ? l.accountPitchApple : l.accountPitch,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
+              // App Store rule 4.8: Apple's sign-in, above Google's, in Apple's black style.
+              if (iOS) ...[
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.apple),
+                  label: Text(l.signInApple),
+                  onPressed: _busy
+                      ? null
+                      : () => _run(() => signInWithApple(store)),
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton.icon(
                 icon: const Icon(Icons.login),
                 label: Text(l.signInGoogle),

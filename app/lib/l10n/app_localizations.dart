@@ -2543,6 +2543,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe it away to see all your cards'**
   String get stackAll;
+
+  /// No description provided for @wakeAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms allowed'**
+  String get wakeAlarms;
+
+  /// No description provided for @signInApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get signInApple;
+
+  /// No description provided for @accountPitchApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your collection on every phone.'**
+  String get accountPitchApple;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @paymentsApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments by the App Store.'**
+  String get paymentsApple;
+
+  /// No description provided for @tipsPaymentsApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments by the App Store. Nothing changes in the game.'**
+  String get tipsPaymentsApple;
+
+  /// No description provided for @shareTaglineApple.
+  ///
+  /// In en, this message translates to:
+  /// **'The birders’ alarm · Free on the App Store'**
+  String get shareTaglineApple;
 }
 
 class _AppLocalizationsDelegate

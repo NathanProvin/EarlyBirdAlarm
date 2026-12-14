@@ -282,7 +282,7 @@ Map<String, Object?> mergeBackups(
 Future<void>? _googleReady;
 
 Future<AuthCredential> _googleCredential() async {
-  // The web client id comes from google-services.json (default_web_client_id).
+  // The client id: google-services.json on Android, GIDClientID in Info.plist on iOS.
   await (_googleReady ??= GoogleSignIn.instance.initialize());
   final account = await GoogleSignIn.instance.authenticate();
   return GoogleAuthProvider.credential(idToken: account.authentication.idToken);
@@ -304,7 +304,30 @@ Future<void> signInWithGoogle(Store store) async {
       if (e.code != 'credential-already-in-use') rethrow;
     }
   }
-  await _signInTo(store, cred);
+  await _signInTo(
+    store,
+    () => FirebaseAuth.instance.signInWithCredential(cred),
+  );
+}
+
+/// "Sign in with Apple" (iPhone only: App Store rule 4.8, since Google is offered). Like
+/// Google: the anonymous account becomes the Apple one, or both collections merge.
+Future<void> signInWithApple(Store store) async {
+  final auth = FirebaseAuth.instance;
+  final anon = auth.currentUser;
+  if (anon != null && anon.isAnonymous) {
+    try {
+      await anon.linkWithProvider(AppleAuthProvider());
+      store.cloudOff = false;
+      await _flush(store);
+      return;
+    } on FirebaseAuthException catch (e) {
+      final cred = e.credential;
+      if (e.code != 'credential-already-in-use' || cred == null) rethrow;
+      return _signInTo(store, () => auth.signInWithCredential(cred));
+    }
+  }
+  await _signInTo(store, () => auth.signInWithProvider(AppleAuthProvider()));
 }
 
 /// "Create account" with an email: the anonymous account becomes it (same uid, its backup
@@ -327,7 +350,9 @@ Future<void> createWithEmail(Store store, String email, String password) async {
 Future<void> signInWithEmail(Store store, String email, String password) =>
     _signInTo(
       store,
-      EmailAuthProvider.credential(email: email, password: password),
+      () => FirebaseAuth.instance.signInWithCredential(
+        EmailAuthProvider.credential(email: email, password: password),
+      ),
     );
 
 /// Firebase sends the reset link itself (in the app's language).
@@ -340,7 +365,10 @@ Future<void> resetPassword(String email, String language) {
 /// The anonymous account's backup is deleted first and rewritten if the sign-in fails.
 // shortcut: the emptied anonymous account stays in Firebase Auth (no data); turn on
 // automatic clean-up of anonymous accounts if they pile up.
-Future<void> _signInTo(Store store, AuthCredential cred) async {
+Future<void> _signInTo(
+  Store store,
+  Future<UserCredential> Function() signIn,
+) async {
   final auth = FirebaseAuth.instance;
   final anon = auth.currentUser;
   if (anon != null && anon.isAnonymous) {
@@ -356,7 +384,7 @@ Future<void> _signInTo(Store store, AuthCredential cred) async {
   }
   final User user;
   try {
-    user = (await auth.signInWithCredential(cred)).user!;
+    user = (await signIn()).user!;
   } on Exception {
     _forget();
     await _flush(store); // the anonymous backup written back
@@ -382,6 +410,16 @@ Future<void> deleteAccount(
   store.cloudOff = true; // no backup while deleting
   try {
     _timer?.cancel();
+    // Apple (App Store rule 5.1.1): the account's Apple sign-in is revoked too. Signing in
+    // again gives the code to revoke with, and a recent login for user.delete().
+    if (user.providerData.any((p) => p.providerId == 'apple.com')) {
+      final code = (await user.reauthenticateWithProvider(AppleAuthProvider()))
+          .additionalUserInfo
+          ?.authorizationCode;
+      if (code != null) {
+        await FirebaseAuth.instance.revokeTokenWithAuthorizationCode(code);
+      }
+    }
     // Who invited this player goes too (the inviter's count drops by one), and their
     // profile, @name and friendships.
     await FirebaseFirestore.instance

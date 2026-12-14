@@ -2,6 +2,8 @@
   Android launcher icon   res/mipmap-*/ic_launcher_foreground.png, ic_launcher_monochrome.png
                           (adaptive layers, 108 dp) and ic_launcher.png (legacy, 48 dp)
   status-bar icon         res/drawable-*/ic_notification.png (white silhouette, 24 dp)
+  iPhone app icon         app/ios/Runner/Assets.xcassets/AppIcon.appiconset (one 1024 px RGB image:
+                          Xcode makes the other sizes; the App Store refuses transparency)
   store/icon-512.png      512 × 512 Play icon (Play applies its own rounded mask)
   store/feature-graphic.png 1024 × 500 feature graphic
   docs/logo.png           the README logo
@@ -56,6 +58,18 @@ def icon(size):
     return canvas(size, 72, PAPER + (255,)).convert("RGB")
 
 
+def ios_icon():
+    # iOS rounds the corners itself; the same paper square as the launcher icon, no alpha.
+    out = ROOT / "app" / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
+    for old in out.glob("*.png"):
+        old.unlink()
+    icon(1024).save(out / "icon-1024.png")
+    (out / "Contents.json").write_text(
+        '{\n  "images" : [\n    {\n      "filename" : "icon-1024.png",\n      "idiom" : "universal",\n'
+        '      "platform" : "ios",\n      "size" : "1024x1024"\n    }\n  ],\n'
+        '  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n')
+
+
 def feature_graphic():
     w, h = 1024, 500
     img = Image.new("RGB", (w, h), PAPER)
@@ -91,6 +105,7 @@ def main():
     icon(512).save(ROOT / "docs" / "logo.png")
     icon(192).save(ROOT / "app" / "assets" / "icon.png")
     feature_graphic().save(ROOT / "store" / "feature-graphic.png")
+    ios_icon()
     # Cropped to the logo's circle, so it fills the booster's paper disc.
     r = reach(LOGO) * LOGO.width
     c = LOGO.width / 2

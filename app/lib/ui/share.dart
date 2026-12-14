@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../birds.dart';
 import '../cards.dart';
+import '../ios_alarms.dart' show iOS;
 import '../l10n/app_localizations.dart';
 import 'card.dart';
 import 'collection.dart';
@@ -23,7 +24,12 @@ String playLink(String medium) {
       : FirebaseAuth.instance.currentUser?.uid;
   final referrer =
       'utm_source=share&utm_medium=$medium${uid == null ? '' : '&inviter=$uid'}';
-  return 'https://play.google.com/store/apps/details?id=com.nathanprovin.earlybird'
+  // iPhone: a page that opens the friend's own store; an Android friend keeps the referrer
+  // (site-static/get.html). No welcome card for an iPhone friend: no install referrer.
+  final page = iOS
+      ? 'https://cdn.earlybirdalarm.app/get.html'
+      : 'https://play.google.com/store/apps/details';
+  return '$page?id=com.nathanprovin.earlybird'
       '&referrer=${Uri.encodeComponent(referrer)}';
 }
 
@@ -139,7 +145,7 @@ Future<void> shareCard(
     )
     ..restore();
   name.paint(canvas, Offset(left + logo + 16, 1140));
-  text(l.shareTagline, 34, 1235, alpha: 0.8);
+  text(iOS ? l.shareTaglineApple : l.shareTagline, 34, 1235, alpha: 0.8);
 
   final picture = recorder.endRecording();
   final image = await picture.toImage(_w.toInt(), _h.toInt());

@@ -12,3 +12,7 @@ app/lib/firebase_options.dart
 *.salive
 # The user's own photo originals (full resolution); the 900 px copies are on the CDN
 pipeline/my_photos/
+# Social media content, plans and renders (kept local)
+marketing/
+# Marketing tool (renders real cards for marketing/), kept local
+app/test/marketing_cards_test.dart
