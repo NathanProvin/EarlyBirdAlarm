@@ -37,4 +37,4 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false # internal testers get each build without Apple's beta review (ios-deploy.md 8.1)
