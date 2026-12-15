@@ -97,6 +97,9 @@ Nothing to change in Firestore: the rules are the same for both phones, and an A
 5. To build: the app in Codemagic → **Start new build** → branch `main` → workflow **iOS TestFlight** → Start. It takes 15–25 minutes. When green, the build appears in App Store Connect → the app → **TestFlight** after another 10–30 minutes ("Processing").
 6. **A red build**: open the failed step, scroll to the first red line, copy the 30 lines around it and send them to me. I fix, push, you start again.
 
+### 7b. App Preview: the iPhone simulator in the browser (optional)
+For UI checks and the 6.9" store screenshots, not the alarm (AlarmKit, lock screen, reboot, Face ID, purchases: only a real iPhone). Paid per minute after the trial (100 min, then $0.095/min, 20 min max per session); needs a Codemagic **team** on Pay as you go. Workflow **iOS simulator preview** (unsigned, ~10 min) → the build page → Artifacts → **Quick Launch** next to `Runner.app`. Device: ⋯ → Change device. Always **Stop session** when done.
+
 Free minutes: about 30 builds a month, enough. Watch the counter in Codemagic → Billing; it resets on the 1st.
 
 ## 8. TestFlight: your friend's iPhone

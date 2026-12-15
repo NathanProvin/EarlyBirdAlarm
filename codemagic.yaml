@@ -38,3 +38,25 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false # internal testers get each build without Apple's beta review (ios-deploy.md 8.1)
+
+  # An unsigned simulator build for App Preview (the iPhone simulator in the browser):
+  # UI checks and store screenshots, not the alarm (memory/ios-deploy.md step 7b).
+  ios-simulator-preview:
+    name: iOS simulator preview
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    working_directory: app
+    environment:
+      groups:
+        - firebase
+      flutter: 3.47.8
+      xcode: latest
+    scripts:
+      - name: Firebase options
+        script: echo "$FIREBASE_OPTIONS" | base64 --decode > lib/firebase_options.dart
+      - name: Packages
+        script: flutter pub get --enforce-lockfile
+      - name: Build
+        script: flutter build ios --simulator
+    artifacts:
+      - build/ios/iphonesimulator/Runner.app
