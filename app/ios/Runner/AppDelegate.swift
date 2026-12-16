@@ -8,6 +8,7 @@ import Network
 import SwiftUI
 import UIKit
 import UserNotifications
+import alarm
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -15,6 +16,9 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // The alarm plugin submits its refresh task whenever it holds an alarm (the in-app ring
+    // after "Guess the bird"): iOS kills the app if the handler wasn't registered at launch.
+    SwiftAlarmPlugin.registerBackgroundTasks()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
