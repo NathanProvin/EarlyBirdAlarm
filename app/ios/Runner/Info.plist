@@ -32,6 +32,9 @@
 	<false/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Early Bird rings your alarms with the song of a wild bird, even when the app is closed.</string>
+	<!-- Never asked: the location plugin references the "always" API, so Apple wants the key (ITMS-90683) -->
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Your approximate position picks the birds of your region. It stays on your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your approximate position picks the birds of your region. It stays on your phone.</string>
 	<key>UIBackgroundModes</key>
