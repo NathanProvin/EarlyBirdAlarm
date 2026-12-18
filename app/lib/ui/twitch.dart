@@ -299,12 +299,18 @@ class PlusSheet extends StatelessWidget {
         }) {
           final p = snap.data?[id];
           final scheme = Theme.of(context).colorScheme;
-          final ink = main ? scheme.onPrimary : scheme.onSecondaryContainer;
+          // Not loaded (no store, offline): the button turns grey, so a muted ink; the
+          // Eagle's white on that grey was unreadable.
+          final ink = p == null
+              ? scheme.onSurfaceVariant
+              : main
+              ? scheme.onPrimary
+              : scheme.onSecondaryContainer;
           final label = Row(
             spacing: 14,
             children: [
-              // The accent, but on the accent-filled Eagle: its ink.
-              groupBadge(group, main ? ink : scheme.primary),
+              // The accent, but on the accent-filled Eagle or a grey button: its ink.
+              groupBadge(group, main || p == null ? ink : scheme.primary),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
