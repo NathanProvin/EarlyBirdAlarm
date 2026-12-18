@@ -19,8 +19,11 @@ const twitchPlusId = 'twitch_plus'; // Plus for life (4.99 € from 1.4.1)
 
 /// The Plus passes (1.4.1, user): one-off purchases, no renewal, consumable so they can be
 /// bought again; their days each (0.99 € and 2.99 € in the Play Console). `plus_year` is
-/// 6 months (user, 2026-11-28; a Play product id can't be renamed).
-const plusPasses = {'plus_month': 30, 'plus_year': 183};
+/// 6 months (user, 2026-11-28; a Play product id can't be renamed). The App Store ids
+/// differ: plus_month / plus_year were deleted there, and Apple never reuses a product id.
+final plusMonthId = iOS ? 'plus_pigeon' : 'plus_month';
+final plusYearId = iOS ? 'plus_duck' : 'plus_year';
+final plusPasses = {plusMonthId: 30, plusYearId: 183};
 
 /// The app's navigator (MaterialApp), to say thank you wherever the purchase ends.
 final navigatorKey = GlobalKey<NavigatorState>();

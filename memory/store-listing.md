@@ -477,7 +477,7 @@ Taken on the S22, status bar painted over with the app background. 1, 2 and 7 ke
 
 ---
 # App Store (iPhone) listing — 2026-12-09
-French first, for the user's review (release-texts rule); EN / DE / ES follow once the French is validated. Pasted into App Store Connect (`ios-deploy.md` sections 10–12). Apple forbids mentioning Android or Google Play anywhere in the listing (rule 2.3.10), and the screenshots must come from the iPhone.
+French validated by the user on 2026-12-17; descriptions in all 4 languages updated the same day to the current features (Training, friends, duels, ranking, Shiny, difficulties with Expert, Plus), the French to review again. EN / DE / ES in "App Store — EN / DE / ES" below. Pasted into App Store Connect (`ios-deploy.md` sections 10–12). Apple forbids mentioning Android or Google Play anywhere in the listing (rule 2.3.10), and the screenshots must come from the iPhone.
 
 ## Name (≤ 30) and subtitle (≤ 30)
 - **Name FR:** Early Bird : réveil oiseaux
@@ -503,21 +503,33 @@ En quelques semaines, les chants des oiseaux de ta région n'auront plus de secr
 COLLECTER
 • Plus de 2 600 espèces d'Europe, d'Amérique du Nord, du Mexique et d'Amérique centrale, d'Afrique du Nord et du Moyen-Orient, d'Australie et de Nouvelle-Zélande, avec leurs vrais chants et cris et leurs vraies stats : poids, envergure, longueur, distance de migration
 • Sur chaque carte : le groupe de l'oiseau, son habitat, son régime et la photo que tu as trouvée
-• 5 raretés de cartes, de Commune à Légendaire
+• 5 raretés, de Commune à Légendaire, et de très rares cartes Shiny : oiseaux leuciques ou mélaniques
 • Des séries à compléter et des succès, chacun récompensé par une carte de rareté garantie
-• Zone Cocheur : un booster gratuit toutes les 15 min pour t'entraîner
-• Early Bird Plus : la carte des espèces qui te manquent encore, case par case
+• Entraînement : un booster gratuit toutes les 15 min
 
 JOUER ENTRE AMIS
-• Une Légendaire ? Partage-la avec tes amis
-• Échange des cartes avec tes amis, où qu'ils soient, sur iPhone comme sur les autres téléphones
-• Défie un ami en duel de chants et remporte ses cartes
-• Classement mondial du mois
+• Ton profil : ton @pseudo, ton avatar et tes plus belles cartes
+• Ajoute tes amis par leur @pseudo ou invite-les avec ton lien
+• Échange des cartes avec eux à distance, sur iPhone comme sur les autres téléphones
+• Défie un ami en duel de chants : misez vos cartes, le gagnant du 1 contre 1 remporte tout
+• Classement mondial du mois : le top 10 gagne une carte
+• Une Légendaire ? Partage-la
 
-S'ENTRAÎNER
-• Facile, Moyen, Difficile : des chants d'oiseaux communs aux cris d'espèces rares
-• Expert : sans photos, juste le nom de l'oiseau
-• Un lien direct de chaque espèce collectionnée vers sa page Wikipédia
+CHOISIS TA DIFFICULTÉ
+• Facile : oiseaux communs, chants seulement
+• Moyen : oiseaux moins communs, chants et cris
+• Difficile : tous les oiseaux, tous les sons
+• Expert : sans choix de réponses, tape le nom de l'oiseau
+• Plus c'est difficile, meilleures sont les cartes
+• Les oiseaux de saison ou tous ceux de ta région
+• Un lien de chaque espèce collectionnée vers sa page Wikipédia
+
+EARLY BIRD PLUS (EN OPTION)
+• Un booster chaque minute
+• Radar : où vivent les oiseaux qui te manquent
+• Forge : fusionne tes doublons en cartes plus rares
+• Repasse : appelle l'oiseau de ton choix
+• 1 mois, 6 mois ou à vie : rien ne se renouvelle
 
 UN VRAI RÉVEIL
 • Plusieurs alarmes, jours de répétition, rappel
@@ -544,9 +556,225 @@ Pour les ornithos, les amoureux de la nature, les collectionneurs et tous ceux q
 | `tip_breakfast` | Un petit-déjeuner | Un merci au développeur. Ne débloque rien. |
 | `tip_binoculars` | Des jumelles stabilisées | Un merci au développeur. Ne débloque rien. |
 | `twitch_plus` | Early Bird Plus Aigle | Early Bird Plus à vie, en un seul achat. |
-| `plus_month` | Early Bird Plus Pigeon | Early Bird Plus pendant 1 mois. |
-| `plus_year` | Early Bird Plus Canard | Early Bird Plus pendant 6 mois. |
+| `plus_pigeon` | Early Bird Plus Pigeon | Early Bird Plus pendant 1 mois. |
+| `plus_duck` | Early Bird Plus Canard | Early Bird Plus pendant 6 mois. |
 Review note for each Plus product (EN, for Apple): "Unlocks Early Bird Plus: boosters every minute, the missing-species map, card crafting and the Lure. One-off purchase, nothing renews (Pigeon: 30 days, Duck: 6 months, Eagle: for life). In the app: Training tab (bottom left of the bar), the "⚡ Early Bird Plus" button under the boosters; Restore purchases is at the bottom of that sheet." Tips: "A tip to thank the developer; unlocks nothing. Settings → Support the developer."
+
+## App Store — EN / DE / ES (2026-12-17, from the validated French; DE/ES native review pending)
+Same structure as the French. In App Store Connect: the language menu at the top right of the version page (name, subtitle, keywords, promotional text, description) and each product's App Store Localization (display name, description).
+
+### EN
+- **Name:** Early Bird: Bird Song Alarm
+- **Subtitle:** One song, one bird, one card
+- **Keywords:** birdsong,birding,birdwatching,ornithology,nature,collection,quiz,cards,species,calls,wake,clock,ear
+- **Promotional text:** New on iPhone! Every morning, the song of a real bird from your area wakes you up: guess it and add its card to your collection.
+
+Description:
+```
+Your alarm sings. Guess the bird. Collect its card.
+Every morning a bird from your area wakes you up: guess it right to get its card. How many species can you collect?
+
+HOW IT WORKS
+1. Set your alarm. It rings with a real bird song, seen this month in your area, based on real-life data.
+2. At alarm time, tap "Guess the bird!" and find who's singing.
+3. Right? You win its card. Wrong? Remember its song for next time!
+In a few weeks you'll recognise the birds singing around you.
+
+COLLECT
+• 2,600+ species from Europe, North America, Mexico and Central America, North Africa and the Middle East, Australia and New Zealand, with real vocalizations and real stats: weight, wingspan, length, migration distance
+• Every card shows the bird's group, habitat and diet, and which of its photos you found
+• 5 rarities, from Common to Legendary, plus very rare Shiny cards: leucistic or melanistic birds
+• Series to complete and achievements, each rewarded with a card of guaranteed rarity
+• Training: a free booster every 15 min
+
+PLAY WITH FRIENDS
+• Your profile: your @name, avatar and best cards
+• Add friends by their @name or invite them with your link
+• Trade cards with them from afar, on iPhone or any other phone
+• Challenge a friend to a song duel: bet your cards, the 1v1 winner takes it all
+• Monthly world ranking: the top 10 win a card
+• Pulled a Legendary? Share it
+
+PICK YOUR DIFFICULTY
+• Easy: common birds, songs only
+• Medium: less common birds, songs and calls
+• Hard: all birds, all vocalizations
+• Expert: no answers to pick from, type the bird's name
+• The harder it is, the better the cards
+• Birds of the season or every bird in your region
+• A link from each collected species to its Wikipedia page
+
+EARLY BIRD PLUS (OPTIONAL)
+• A booster every minute
+• Radar: where your missing birds live
+• Forge: fuse your duplicates into rarer cards
+• Lure: call the bird you want
+• 1 month, 6 months or for life: nothing renews
+
+A REAL ALARM CLOCK
+• Multiple alarms, repeat days, snooze
+• Rings even with the app closed, the screen locked or in silent mode, thanks to the iPhone's alarm system
+• A backup rooster if the bird wasn't guessed
+• Works offline once your region is downloaded
+
+FREE. NO ADS. NO ACCOUNT REQUIRED. NO TRACKING.
+
+In English, French, German and Spanish. Requires iOS 26 or later.
+
+For birdwatchers, nature lovers, collectors and anyone who hates their vanilla alarm.
+```
+
+| Product | Display name | Description |
+|---|---|---|
+| `tip_espresso` | An espresso | Thanks the developer. Unlocks nothing. |
+| `tip_cappuccino` | A cappuccino | Thanks the developer. Unlocks nothing. |
+| `tip_breakfast` | A breakfast | Thanks the developer. Unlocks nothing. |
+| `tip_binoculars` | Stabilized binoculars | Thanks the developer. Unlocks nothing. |
+| `twitch_plus` | Early Bird Plus Eagle | Early Bird Plus for life, in one purchase. |
+| `plus_pigeon` | Early Bird Plus Pigeon | Early Bird Plus for 1 month. |
+| `plus_duck` | Early Bird Plus Duck | Early Bird Plus for 6 months. |
+
+### DE
+- **Name:** Early Bird: Vogelgesang-Wecker
+- **Subtitle:** Ein Ruf, ein Vogel, eine Karte
+- **Keywords:** Vogelstimmen,Vogelbeobachtung,Ornithologie,Natur,Sammlung,Quiz,Karten,Arten,Alarm,Gehör,Birding
+- **Promotional text:** Neu auf dem iPhone! Jeden Morgen weckt dich der Gesang eines echten Vogels aus deiner Gegend: Errate ihn und hol dir seine Karte.
+
+Description:
+```
+Dein Wecker singt. Errate den Vogel. Sammle seine Karte.
+Jeden Morgen weckt dich ein Vogel aus deiner Gegend: Errätst du ihn, gehört seine Karte dir. Wie viele Arten schaffst du?
+
+SO FUNKTIONIERT'S
+1. Stell deinen Wecker. Er klingelt mit echtem Vogelgesang, diesen Monat in deiner Gegend beobachtet, nach echten Daten.
+2. Wenn er klingelt, tippe auf „Welcher Vogel singt?" und finde heraus, wer da singt.
+3. Richtig? Du gewinnst seine Karte. Falsch? Merk dir seinen Gesang fürs nächste Mal!
+In ein paar Wochen erkennst du die Vögel, die um dich herum singen.
+
+SAMMELN
+• Über 2.600 Arten aus Europa, Nordamerika, Mexiko und Mittelamerika, Nordafrika und dem Nahen Osten, Australien und Neuseeland mit echten Stimmen und echten Werten: Gewicht, Spannweite, Länge, Zugstrecke
+• Auf jeder Karte: Vogelgruppe, Lebensraum, Nahrung und welches seiner Fotos du gefunden hast
+• 5 Seltenheiten, von Häufig bis Legendär, dazu sehr seltene Shiny-Karten: leuzistische oder melanistische Vögel
+• Serien zum Vervollständigen und Erfolge, jeweils belohnt mit einer Karte garantierter Seltenheit
+• Training: alle 15 Min. ein Gratis-Booster
+
+MIT FREUNDEN SPIELEN
+• Dein Profil: dein @Name, Avatar und deine besten Karten
+• Füge Freunde über ihren @Namen hinzu oder lade sie mit deinem Link ein
+• Tausche Karten mit ihnen aus der Ferne, auf dem iPhone wie auf anderen Handys
+• Fordere einen Freund zum Gesangsduell heraus: Setzt eure Karten, wer das 1v1 gewinnt, bekommt alles
+• Weltrangliste des Monats: Die Top 10 gewinnen eine Karte
+• Eine Legendäre gezogen? Teile sie
+
+WÄHLE DEINE SCHWIERIGKEIT
+• Leicht: häufige Vögel, nur Gesang
+• Mittel: weniger häufige Vögel, Gesang und Rufe
+• Schwer: alle Vögel, alle Laute
+• Experte: keine Antworten zur Auswahl, tippe den Namen des Vogels
+• Je schwerer, desto besser die Karten
+• Die Vögel der Saison oder alle Vögel deiner Region
+• Ein Link von jeder gesammelten Art zu ihrem Wikipedia-Artikel
+
+EARLY BIRD PLUS (OPTIONAL)
+• Jede Minute ein Booster
+• Radar: wo deine fehlenden Vögel leben
+• Schmiede: verschmelze Doppelte zu selteneren Karten
+• Lockruf: rufe den Vogel deiner Wahl
+• 1 Monat, 6 Monate oder für immer: nichts verlängert sich
+
+EIN ECHTER WECKER
+• Mehrere Wecker, Wiederholungstage, Schlummern
+• Klingelt auch bei geschlossener App, gesperrtem Bildschirm oder im Stummmodus, dank des Wecksystems des iPhone
+• Ein Ersatz-Hahn, wenn der Vogel nicht erraten wurde
+• Funktioniert offline, sobald deine Region geladen ist
+
+KOSTENLOS. KEINE WERBUNG. KEIN KONTO NÖTIG. KEIN TRACKING.
+
+Auf Deutsch, Englisch, Französisch und Spanisch. Erfordert iOS 26 oder neuer.
+
+Für Vogelbeobachter, Naturfreunde, Sammler und alle, die genug von ihrem langweiligen Wecker haben.
+```
+
+| Product | Display name | Description |
+|---|---|---|
+| `tip_espresso` | Ein Espresso | Ein Danke an den Entwickler. Ohne Extras. |
+| `tip_cappuccino` | Ein Cappuccino | Ein Danke an den Entwickler. Ohne Extras. |
+| `tip_breakfast` | Ein Frühstück | Ein Danke an den Entwickler. Ohne Extras. |
+| `tip_binoculars` | Ein stabilisiertes Fernglas | Ein Danke an den Entwickler. Ohne Extras. |
+| `twitch_plus` | Early Bird Plus Adler | Early Bird Plus für immer, ein Kauf. |
+| `plus_pigeon` | Early Bird Plus Taube | Early Bird Plus für 1 Monat. |
+| `plus_duck` | Early Bird Plus Ente | Early Bird Plus für 6 Monate. |
+
+### ES
+- **Name:** Early Bird: alarma de pájaros
+- **Subtitle:** Un canto, un ave, una carta
+- **Keywords:** ornitología,pajareo,birding,naturaleza,colección,quiz,cartas,especies,cantos,reclamos,despertador
+- **Promotional text:** ¡Nuevo en iPhone! Cada mañana te despierta el canto de un ave real de tu zona: adivínala y añade su carta a tu colección.
+
+Description:
+```
+Tu alarma canta. Adivina el ave. Colecciona su carta.
+Cada mañana te despierta un ave de tu zona: adivínala para ganar su carta. ¿Cuántas especies conseguirás?
+
+CÓMO FUNCIONA
+1. Pon tu alarma. Suena con el canto de un ave real, vista este mes en tu zona, según datos reales.
+2. Cuando suene, toca «¡Adivina el pájaro!» y descubre quién canta.
+3. ¿Acierto? Ganas su carta. ¿Fallo? ¡Recuerda su canto para la próxima vez!
+En pocas semanas reconocerás las aves que cantan a tu alrededor.
+
+COLECCIONA
+• Más de 2.600 especies de Europa, Norteamérica, México y Centroamérica, el norte de África y Oriente Medio, Australia y Nueva Zelanda, con cantos y reclamos reales y estadísticas reales: peso, envergadura, longitud, distancia de migración
+• En cada carta: el grupo del ave, su hábitat, su dieta y cuál de sus fotos has encontrado
+• 5 rarezas, de Común a Legendaria, y cartas Shiny muy raras: aves leucísticas o melánicas
+• Series para completar y logros, cada uno con una carta de rareza garantizada
+• Entrenamiento: un sobre gratis cada 15 min
+
+JUEGA CON TUS AMIGOS
+• Tu perfil: tu @nombre, tu avatar y tus mejores cartas
+• Añade amigos por su @nombre o invítalos con tu enlace
+• Intercambia cartas con ellos a distancia, en iPhone o en cualquier otro móvil
+• Reta a un amigo a un duelo de cantos: apostad vuestras cartas, quien gane el 1v1 se lo lleva todo
+• Clasificación mundial del mes: el top 10 gana una carta
+• ¿Te ha salido una Legendaria? Compártela
+
+ELIGE TU DIFICULTAD
+• Fácil: aves comunes, solo cantos
+• Media: aves menos comunes, cantos y reclamos
+• Difícil: todas las aves, todos los sonidos
+• Experto: sin respuestas para elegir, escribe el nombre del ave
+• Cuanto más difícil, mejores cartas
+• Las aves de temporada o todas las de tu región
+• Un enlace de cada especie coleccionada a su página de Wikipedia
+
+EARLY BIRD PLUS (OPCIONAL)
+• Un sobre cada minuto
+• Radar: dónde viven las aves que te faltan
+• Forja: fusiona tus repetidas en cartas más raras
+• Reclamo: llama al ave que quieras
+• 1 mes, 6 meses o para siempre: nada se renueva
+
+UN DESPERTADOR DE VERDAD
+• Varias alarmas, días de repetición, posponer
+• Suena incluso con la app cerrada, la pantalla bloqueada o en modo silencio, gracias al sistema de alarmas del iPhone
+• Un gallo de reserva si no se ha adivinado el ave
+• Funciona sin conexión una vez descargada tu región
+
+GRATIS. SIN ANUNCIOS. SIN CUENTA OBLIGATORIA. SIN RASTREO.
+
+En español, inglés, francés y alemán. Requiere iOS 26 o posterior.
+
+Para pajareros, amantes de la naturaleza, coleccionistas y cualquiera que esté harto de su alarma de siempre.
+```
+
+| Product | Display name | Description |
+|---|---|---|
+| `tip_espresso` | Un expreso | Gracias al desarrollador. No desbloquea nada. |
+| `tip_cappuccino` | Un capuchino | Gracias al desarrollador. No desbloquea nada. |
+| `tip_breakfast` | Un desayuno | Gracias al desarrollador. No desbloquea nada. |
+| `tip_binoculars` | Prismáticos estabilizados | Gracias al desarrollador. No desbloquea nada. |
+| `twitch_plus` | Early Bird Plus Águila | Early Bird Plus de por vida, en un solo pago. |
+| `plus_pigeon` | Early Bird Plus Paloma | Early Bird Plus durante 1 mes. |
+| `plus_duck` | Early Bird Plus Pato | Early Bird Plus durante 6 meses. |
 
 ## App Store — App Privacy (App Store Connect → App Privacy; from the Play Data safety answers)
 - **Data collection:** Yes.
@@ -575,4 +803,4 @@ How to test the alarm (2 minutes): open the app → choose a region (e.g. "Use m
 Alarms use AlarmKit (iOS 26). The app uses no background audio. The "fetch" background mode is only declared for a library's app-refresh task.
 In-app purchases: Training tab (bottom left of the bar) → the "⚡ Early Bird Plus" button under the boosters. "Restore purchases" is at the bottom of the Plus sheet. Tips: Settings → Support. Nothing random is sold; boosters are free.
 Accounts are optional (an anonymous account backs up the collection). Sign in with Apple, Google or an email on the profile page (person icon at the top). Account deletion: profile page → Delete account.
-Demo account with a friend, cards and a pending trade, to see trades and duels: email DEMO_EMAIL, password DEMO_PASSWORD (to be created before submission).
+Demo account (the sign-in fields above; sign in on the profile page → Email): @AppReviewer, 28 cards, one friend @Robin_Friend, who has offered 2 cards in a trade (profile page → Friends → Robin_Friend → Trade). Duels need the friend live on a second phone, so they can only be opened, not played, with this account.

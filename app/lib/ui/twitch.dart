@@ -363,8 +363,8 @@ class PlusSheet extends StatelessWidget {
               const SizedBox(height: 8),
               Text(l.twitchPlusPitch, style: text.bodyMedium),
               const SizedBox(height: 12),
-              choice('plus_month', 'pigeon', l.plusPigeon, l.plusMonth),
-              choice('plus_year', 'duck', l.plusDuck, l.plusSixMonths),
+              choice(plusMonthId, 'pigeon', l.plusPigeon, l.plusMonth),
+              choice(plusYearId, 'duck', l.plusDuck, l.plusSixMonths),
               choice(
                 twitchPlusId,
                 'raptor',

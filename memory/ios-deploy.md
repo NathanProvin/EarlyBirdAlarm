@@ -139,8 +139,10 @@ Create the **same ids** as on Play. The code reads them from Apple automatically
 | `tip_breakfast` | Consumable | Tip breakfast | 4,99 € |
 | `tip_binoculars` | Consumable | Tip binoculars | 19,99 € |
 | `twitch_plus` | **Non-Consumable** [Non consommable] | Early Bird Plus Eagle (for life) | 4,99 € |
-| `plus_month` | **Non-Renewing Subscription** [Abonnement non renouvelable] | Early Bird Plus Pigeon (1 month) | 0,99 € |
-| `plus_year` | Non-Renewing Subscription | Early Bird Plus Duck (6 months) | 2,99 € |
+| `plus_pigeon` | **Non-Renewing Subscription** [Abonnement non renouvelable] | Early Bird Plus Pigeon (1 month) | 0,99 € |
+| `plus_duck` | Non-Renewing Subscription | Early Bird Plus Duck (6 months) | 2,99 € |
+
+`plus_month` / `plus_year` were deleted in App Store Connect on 2026-12-18 and Apple never reuses a product id: the iPhone passes are `plus_pigeon` / `plus_duck` (`purchases.dart`); Android keeps `plus_month` / `plus_year`.
 
 The two passes are **non-renewing subscriptions**, not consumables: Apple wants time-limited access sold that way. They never renew; the app adds their days, as on Android.
 
@@ -152,7 +154,7 @@ For each product:
 5. **Review Information** [Informations pour la vérification]: a screenshot of the Plus sheet (or the tips screen) from the TestFlight build, and a note: "Tip: thanks the developer, unlocks nothing" / "Unlocks Early Bird Plus (unlimited boosters, Species Radar, card crafting) for 30 days / 6 months / for life".
 6. Status must reach **Ready to Submit** [Prêt à être soumis].
 
-**Important:** the first version must be submitted **with** its in-app purchases (step 12 → the version page → **In-App Purchases and Subscriptions** → select all 7). Otherwise App Review rejects with "2.1: we couldn't find the in-app purchases".
+**Important:** the first version must be submitted **with** its in-app purchases (step 12.4: since July 2026 they join the same draft submission as the version, through **Add for Review**). Otherwise App Review rejects with "2.1: we couldn't find the in-app purchases".
 
 ## 11. App information
 The app → **App Information** [Informations sur l'app]:
@@ -168,9 +170,9 @@ The app → **App Information** [Informations sur l'app]:
 ## 12. The version page and the submission
 The app → **iOS App** → **1.5.1 Prepare for Submission** [Préparer pour la soumission]:
 1. **Screenshots**: the **6.9" display** slot (1290 × 2796). Use the iPhone screenshots I prepare from your friend's phone (`store/ios-screenshots/`, 3 to 10 images). Apple scales them down for smaller iPhones. iPad: none (the app is iPhone-only).
-2. Promotional text, description, keywords, support URL (`https://cdn.earlybirdalarm.app/support.html`), marketing URL (optional): from `store-listing.md` → "App Store", for each language. Add languages with the language menu at the top right of the page.
+2. Promotional text, description, keywords, support URL (`https://cdn.earlybirdalarm.app/support.html`), marketing URL (optional): from `store-listing.md` → "App Store", for each language. **Copyright** (required, same page, General section): `2026 Nathan Provin`. Header and Search Results (optional, iOS 27+): `store/ios-header.png` and `store/ios-search.png` (`py pipeline/store_assets.py`). Add languages with the language menu at the top right of the page.
 3. **Build** → **+** → pick the TestFlight build validated by your friend. Export compliance is already answered in the app ("no non-exempt encryption").
-4. **In-App Purchases and Subscriptions**: select the 7 products.
+4. **In-App Purchases** (no longer on the version page since July 2026): sidebar → **Monetization** → **In-App Purchases** → **Edit** → tick the 4 tips and the Eagle → **Add for Review** → choose iOS and this version. Then **Subscriptions** → at the bottom, **Non-Renewing Subscriptions** → **Manage** → the same with the 2 passes (no subscription group: groups are for auto-renewable ones; ignore the rest of that page). All 7 and the version must sit in the **same draft submission** before **Submit for Review** (step 7). A product shows in the list only once it is **Ready to Submit** (step 10.6).
 5. **App Review Information** [Informations pour la vérification de l'app]:
    - Sign-in required: **yes**, with a demo account: an email + password account I create, with one friend and a few cards, so the reviewer can see trades and duels.
    - Notes: from `store-listing.md` → "App Store — review notes" (how to test an alarm in 2 minutes, AlarmKit, where Plus and the purchases are, Restore purchases).

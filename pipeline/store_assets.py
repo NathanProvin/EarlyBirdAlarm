@@ -6,6 +6,7 @@
                           Xcode makes the other sizes; the App Store refuses transparency)
   store/icon-512.png      512 × 512 Play icon (Play applies its own rounded mask)
   store/feature-graphic.png 1024 × 500 feature graphic
+  store/ios-header.png    3840 × 1646 App Store header; store/ios-search.png 3840 × 2560 search results
   docs/logo.png           the README logo
   app/assets/icon.png     the logo on shared cards
   app/assets/logo.png     the logo on boosters and card backs (transparent)
@@ -70,22 +71,25 @@ def ios_icon():
         '  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n')
 
 
-def feature_graphic():
-    w, h = 1024, 500
-    img = Image.new("RGB", (w, h), PAPER)
-    logo = LOGO.resize((round(h * 0.84 / (2 * reach(LOGO))),) * 2, Image.LANCZOS)  # ~84 % of the height
-    img.paste(logo, (250 - logo.width // 2, (h - logo.height) // 2), logo)
-    big = img.resize((w * 4, h * 4), Image.LANCZOS)  # lettering supersampled
+def feature_graphic(w=1024, h=500):
+    """The 1024 x 500 layout, scaled to fit w x h and centred (App Store header, search results)."""
+    k = min(w / 1024, h / 500)
+    ss = 4 if k < 2 else 1  # lettering supersampled when small
+    u = k * ss  # px per layout unit on the drawing canvas
+    ox, oy = (w - 1024 * k) / 2 * ss, (h - 500 * k) / 2 * ss
+    big = Image.new("RGB", (w * ss, h * ss), PAPER)
+    logo = LOGO.resize((round(500 * u * 0.84 / (2 * reach(LOGO))),) * 2, Image.LANCZOS)  # ~84 % of the height
+    big.paste(logo, (round(ox + 250 * u - logo.width / 2), round(oy + 250 * u - logo.height / 2)), logo)
     d = ImageDraw.Draw(big)
-    font = lambda name, px: ImageFont.truetype(str(FONTS / name), px * 4)
-    x = 500 * 4
-    d.text((x, 150 * 4), "Early Bird", font=font("roboto-bold.ttf", 76), fill=INK)
-    d.text((x, 240 * 4), "Wake up to real bird songs.", font=font("roboto-regular.ttf", 32), fill=INK)
-    d.text((x, 284 * 4), "Guess the bird, win its card.", font=font("roboto-regular.ttf", 32), fill=INK)
+    font = lambda name, px: ImageFont.truetype(str(FONTS / name), round(px * u))
+    at = lambda x, y: (ox + x * u, oy + y * u)
+    d.text(at(500, 150), "Early Bird", font=font("roboto-bold.ttf", 76), fill=INK)
+    d.text(at(500, 240), "Wake up to real bird songs.", font=font("roboto-regular.ttf", 32), fill=INK)
+    d.text(at(500, 284), "Guess the bird, win its card.", font=font("roboto-regular.ttf", 32), fill=INK)
     for i, c in enumerate(RARITY):  # the five rarities
-        cx, cy, r = x + (12 + i * 34) * 4, 360 * 4, 11 * 4
+        (cx, cy), r = at(512 + i * 34, 360), 11 * u
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=c)
-    return big.resize((w, h), Image.LANCZOS)
+    return big.resize((w, h), Image.LANCZOS) if ss > 1 else big
 
 
 def main():
@@ -105,6 +109,8 @@ def main():
     icon(512).save(ROOT / "docs" / "logo.png")
     icon(192).save(ROOT / "app" / "assets" / "icon.png")
     feature_graphic().save(ROOT / "store" / "feature-graphic.png")
+    feature_graphic(3840, 1646).save(ROOT / "store" / "ios-header.png")  # App Store header (21:9)
+    feature_graphic(3840, 2560).save(ROOT / "store" / "ios-search.png")  # App Store search results (3:2)
     ios_icon()
     # Cropped to the logo's circle, so it fills the booster's paper disc.
     r = reach(LOGO) * LOGO.width
